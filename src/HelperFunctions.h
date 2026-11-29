@@ -46,8 +46,6 @@ extern bool IsValidOutputBom(const std::string &outputBomString);
 extern std::string GetStandardName(const std::string &encoding);
 extern std::string GetName(const Codepoint &cp);
 extern std::string GetBlockName(const Codepoint &cp);
-extern Codepoint ToUnicodeCodepoint(const Codepoint &cp,
-        const std::string &encoding);
 extern EncodingType GetCodepointType(const Codepoint &cp,
         const std::string &encoding);
 extern bool IsSingleByteEncoding(const std::string &encoding);
