@@ -33,6 +33,7 @@ SOFTWARE.
 #include <fstream>
 #include <optional>
 #include <filesystem>
+#include <unicode/ucnv.h>
 
 namespace fs = std::filesystem;
 
@@ -48,7 +49,7 @@ public:
             bool printCategories,
             EncodingTypes categoryFilter,
             OutputBomMode outputBomMode,
-            const std::string &fallbackEncoding,
+            UConverter* conv,
             std::optional<std::string> optFilename = std::nullopt,
             std::optional<fs::path> optOutputFilePath = std::nullopt);
     EncodedOutput(std::ostream&& stream) = delete;
@@ -77,7 +78,7 @@ private:
     bool printCategories_{};
     EncodingTypes categoryFilter_{EncodingTypes::None};
     OutputBomMode outputBomMode_{OutputBomMode::AsInput};
-    std::string fallbackEncoding_;
+    UConverter* conv_;
     std::string filename_;
     std::optional<fs::path> optOutputFilePath_;
     std::size_t lineNumber_{1U};

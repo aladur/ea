@@ -34,6 +34,7 @@ SOFTWARE.
 #include <fstream>
 #include <filesystem>
 #include <iostream>
+#include <unicode/ucnv.h>
 
 namespace fs = std::filesystem;
 
@@ -45,7 +46,7 @@ EncodedOutput::EncodedOutput(
         bool printCategories,
         EncodingTypes categoryFilter,
         OutputBomMode outputBomMode,
-        const std::string &fallbackEncoding,
+        UConverter* conv,
         std::optional<std::string> optFilename,
         std::optional<fs::path> optOutputFilePath)
     : ostream_(os)
@@ -55,7 +56,7 @@ EncodedOutput::EncodedOutput(
     , printCategories_(printCategories)
     , categoryFilter_(categoryFilter)
     , outputBomMode_(outputBomMode)
-    , fallbackEncoding_(fallbackEncoding)
+    , conv_(conv)
     , filename_(optFilename.value_or(std::string("(standard input)")))
     , optOutputFilePath_(optOutputFilePath)
     , currentColor_(Color::RESET)
@@ -270,7 +271,7 @@ std::string EncodedOutput::AsUtf8String(const TypedCodepoint &tcp) const
             return ToUtf8(tcp.codepoint);
 
         case EncodingType::Fallback:
-            return ToUtf8(tcp.codepoint, fallbackEncoding_);
+            return ToUtf8(tcp.codepoint, conv_);
     }
 
     return {};
@@ -289,7 +290,7 @@ std::string EncodedOutput::ConvertToUtf8(const TypedCodepoint &tcp)
             return ToUtf8(tcp.codepoint);
 
         case EncodingType::Fallback:
-            return ToUtf8(tcp.codepoint, fallbackEncoding_);
+            return ToUtf8(tcp.codepoint, conv_);
 
         case EncodingType::Indeterminate:
             // For unknown codepoint use UTF-8 replacement character.
