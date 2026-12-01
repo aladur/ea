@@ -250,40 +250,6 @@ std::string GetBlockName(const Codepoint &cp)
     return u_getPropertyValueName(UCHAR_BLOCK, block, U_SHORT_PROPERTY_NAME);
 }
 
-Codepoint ToUnicodeCodepoint(const Codepoint &cp, const std::string &encoding)
-{
-    Codepoint result{};
-    UErrorCode status = U_ZERO_ERROR;
-    UConverter *conv = NULL;
-
-    if (encoding != "none")
-    {
-         conv = ucnv_open(encoding.c_str(), &status);
-    }
-
-    if (U_SUCCESS(status) && conv != NULL)
-    {
-        std::array<char, 1> buffer{};
-        const char *source = buffer.data();
-
-        buffer[0] = static_cast<char>(cp.Value());
-        UChar32 unicodeCodepoint = ucnv_getNextUChar(
-                    conv,
-                    &source,
-                    buffer.data() + buffer.size(),
-                    &status);
-
-        if (U_SUCCESS(status))
-        {
-            result = Codepoint(unicodeCodepoint);
-        }
-
-        ucnv_close(conv);
-    }
-
-    return result;
-}
-
 EncodingType GetCodepointType(const Codepoint &cp,
         const std::string &encoding)
 {
