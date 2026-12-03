@@ -280,19 +280,19 @@ std::string EncodedOutput::AsUtf8String(const TypedCodepoint &tcp) const
 std::string EncodedOutput::ConvertToUtf8(const TypedCodepoint &tcp)
 {
     static bool isInitialized = false;
-    static std::array<std::string, 128U> asciiOrControlStrings{};
+    static std::array<std::string, 128U> asciiStrings{};
     static std::array<std::string, 256U> fallbackStrings{};
 
     if (!isInitialized)
     {
-        for (std::uint32_t ch = 0U; ch < asciiOrControlStrings.size(); ++ch)
+        for (std::uint8_t ch = 0U; ch < asciiStrings.size(); ++ch)
         {
-            asciiOrControlStrings[ch] = std::string(1, ch);
+            asciiStrings[ch] = std::string(1, ch);
         }
 
         for (std::uint32_t ch = 0U; ch < fallbackStrings.size(); ++ch)
         {
-            fallbackStrings[ch] = ToUtf8(tcp.codepoint, conv_);
+            fallbackStrings[ch] = ToUtf8(ch, conv_);
         }
 
         isInitialized = true;
@@ -301,8 +301,10 @@ std::string EncodedOutput::ConvertToUtf8(const TypedCodepoint &tcp)
     switch (tcp.type)
     {
         case EncodingType::Control:
+            return std::string(1, tcp.codepoint & '\xFF');
+
         case EncodingType::Ascii:
-            return asciiOrControlStrings[tcp.codepoint & 0xFFU];
+            return asciiStrings[tcp.codepoint & 0xFFU];
 
         case EncodingType::Unicode:
             return ToUtf8(tcp.codepoint);
