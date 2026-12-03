@@ -32,6 +32,7 @@ SOFTWARE.
 #include <array>
 #include <unordered_set>
 #include <ostream>
+#include <unicode/ucnv.h>
 
 extern std::string to_string(EncodingType type);
 extern std::ostream& operator<<(std::ostream& os, EncodingType type);
@@ -43,14 +44,13 @@ extern StatisticsMode ToStatisticsMode(std::string satisticsString);
 extern bool IsValidEncoding(const std::string &encoding, std::string &error);
 extern bool IsValidColorMode(const std::string &colorString);
 extern bool IsValidOutputBom(const std::string &outputBomString);
-extern std::string GetStandardName(const std::string &encoding);
+extern std::string GetStandardName(UConverter* conv);
 extern std::string GetName(const Codepoint &cp);
 extern std::string GetBlockName(const Codepoint &cp);
-extern EncodingType GetCodepointType(const Codepoint &cp,
-        const std::string &encoding);
+extern EncodingType GetCodepointType(const Codepoint &cp, UConverter* conv);
 extern bool IsSingleByteEncoding(const std::string &encoding);
 extern std::string ToUtf8(const Codepoint &cp);
-extern std::string ToUtf8(const Codepoint &cp, const std::string &encoding);
+extern std::string ToUtf8(const Codepoint &cp, UConverter* conv);
 extern std::string AsHex(const std::string &data);
 extern std::string AsEscaped(const Codepoint &cp);
 extern void OutputAvailableStandards(std::ostream &os);
@@ -67,8 +67,9 @@ extern std::unordered_set<Codepoint> ToUnicodeCodepoints(
 extern EncodingTypes ToEncodingTypes(EncodingType encodingType);
 extern OutputBomMode ToOutputBomMode(std::string outputBomString);
 extern void PrepareConsoleForUtf8();
-extern std::array<EncodingType, 256U> GetCodepointTypes(
-        const std::string &encoding);
+extern std::array<EncodingType, 256U> GetCodepointTypes(UConverter* conv);
+extern UConverter* CreateConverter(const std::string &encoding);
+extern void CloseConverter(UConverter *conv);
 
 inline EncodingTypes operator| (EncodingTypes lhs, EncodingTypes rhs)
 {

@@ -72,6 +72,7 @@ EncodingApplication::EncodingApplication(
     , colorMode_(colorMode)
     , categoryFilter_(categoryFilter)
     , excludeUnicodeCodepoints_(std::move(excludeUnicodeCodepoints))
+    , conv_(CreateConverter(fallbackEncoding_))
     , output_(std::cout,
                 printLines,
                 printFilename,
@@ -79,7 +80,7 @@ EncodingApplication::EncodingApplication(
                 printCategories,
                 categoryFilter_,
                 outputBomMode,
-                fallbackEncoding_,
+                conv_,
                 optFilename,
                 optOutputFilePath)
 {
@@ -93,6 +94,12 @@ EncodingApplication::EncodingApplication(
 }
 
 
+EncodingApplication::~EncodingApplication()
+{
+    CloseConverter(conv_);
+    conv_ = nullptr;
+}
+
 int EncodingApplication::Run()
 {
     assert(GetEncodingNames().size() == GetEncodingTypes().size());
@@ -100,7 +107,7 @@ int EncodingApplication::Run()
             std::move(excludeUnicodeCodepoints_));
     std::unordered_map<EncodingType, CharacterStatistics> statistics;
     std::optional<TypedCodepoint> optResult;
-    const auto standardName = GetStandardName(fallbackEncoding_);
+    const auto standardName = GetStandardName(conv_);
     const auto family = GetFamily(standardName);
     const bool isAscii = (family == "ASCII");
     const bool isEbcdic = (family == "EBCDIC");
@@ -109,7 +116,7 @@ int EncodingApplication::Run()
     bool withColor = (colorMode_ == ColorMode::Always ||
                       (colorMode_ == ColorMode::Auto && IS_ATTY(STDOUT_FD)));
     auto categories = EncodingTypes::None;
-    const auto fallbackEncodingTypes = GetCodepointTypes(fallbackEncoding_);
+    const auto fallbackEncodingTypes = GetCodepointTypes(conv_);
     bool isCR = false;
 
     for (const auto encodingType : GetEncodingTypes())
@@ -263,7 +270,7 @@ int EncodingApplication::Run()
                 const auto count = stat.GetCount(codepoint);
                 std::string utf8Char =
                     (encodingType == EncodingType::Fallback) ?
-                        ToUtf8(codepoint, fallbackEncoding_) :
+                        ToUtf8(codepoint, conv_) :
                         ((encodingType == EncodingType::Control ||
                           encodingType == EncodingType::Indeterminate) ?
                         "" : ToUtf8(codepoint));

@@ -35,6 +35,7 @@ SOFTWARE.
 #include <unordered_set>
 #include <istream>
 #include <filesystem>
+#include <unicode/ucnv.h>
 
 namespace fs = std::filesystem;
 
@@ -56,6 +57,7 @@ public:
             std::optional<std::string> optFilename = std::nullopt,
             std::optional<fs::path> optOutputFilePath = std::nullopt);
     EncodingApplication() = delete;
+    virtual ~EncodingApplication();
 
     int Run();
 
@@ -77,6 +79,7 @@ private:
     ColorMode colorMode_;
     EncodingTypes categoryFilter_;
     std::unordered_set<Codepoint> excludeUnicodeCodepoints_;
+    UConverter* conv_;
     EncodedOutput output_;
 };
 

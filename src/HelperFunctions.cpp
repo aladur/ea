@@ -199,24 +199,17 @@ bool IsValidOutputBom(const std::string &outputBomString)
             balgo::to_lower_copy(outputBomString)) != outputBom.cend();
 }
 
-std::string GetStandardName(const std::string &encoding)
+std::string GetStandardName(UConverter* conv)
 {
-    if (encoding == "none")
+    if (conv == nullptr)
     {
         return "none";
     }
 
     UErrorCode status = U_ZERO_ERROR;
-    UConverter* conv = ucnv_open(encoding.c_str(), &status);
+    const auto *sname = ucnv_getName(conv, &status);
 
-    if (U_SUCCESS(status) && conv != NULL)
-    {
-        const auto *sname = ucnv_getName(conv, &status);
-        ucnv_close(conv);
-        return sname;
-    }
-
-    return {};
+    return sname;
 }
 
 std::string GetName(const Codepoint &cp)
@@ -250,36 +243,39 @@ std::string GetBlockName(const Codepoint &cp)
     return u_getPropertyValueName(UCHAR_BLOCK, block, U_SHORT_PROPERTY_NAME);
 }
 
-EncodingType GetCodepointType(const Codepoint &cp,
-        const std::string &encoding)
+EncodingType GetCodepointType(const Codepoint &cp, UConverter* conv)
 {
-    if (encoding == "none")
+    if (conv == nullptr)
     {
         return EncodingType::Indeterminate;
     }
 
     UErrorCode status = U_ZERO_ERROR;
-    std::array<char, 2> source{};
-    std::array<char, 8> target{};
+    const auto source = static_cast<char>(cp.Value());
+    std::array<UChar, 4> target{};
 
-    source[0] = static_cast<char>(cp.Value());
-    const auto byteCount = ucnv_convert(
-        "UTF-8",
-        encoding.c_str(),
+    const auto byteCount = ucnv_toUChars(
+        conv,
         target.data(),
-        static_cast<int32_t>(target.size()),
-        source.data(),
-        static_cast<int32_t>(source.size()),
+        static_cast<std::int32_t>(target.size()),
+        &source,
+        1U,
         &status
     );
 
-    if (byteCount == 0 || U_FAILURE(status))
+    if (byteCount == 0U || U_FAILURE(status))
     {
         return EncodingType::Indeterminate;
     }
 
+    std::string result;
+    if (U_SUCCESS(status))
+    {
+        icu::UnicodeString unicodeString(target.data(), byteCount);
+        unicodeString.toUTF8String(result);
+    }
 
-    if (strncmp(target.data(), Utf8::REPLACEMENT_CHARACTER, 3U) == 0U)
+    if (strncmp(result.c_str(), Utf8::REPLACEMENT_CHARACTER, 3U) == 0U)
     {
         // If the codepoint converts to unicode replacement character
         // it is treated as indeterminate for the given encoding.
@@ -288,7 +284,14 @@ EncodingType GetCodepointType(const Codepoint &cp,
         return EncodingType::Indeterminate;
     }
 
-    const auto standardName = GetStandardName(encoding);
+    status = U_ZERO_ERROR;
+    const auto standardName = ucnv_getName(conv, &status);
+
+    if (U_FAILURE(status))
+    {
+        return EncodingType::Indeterminate;
+    }
+
     const auto hasC1Controls = HasC1ControlsDefined(standardName);
     const auto family = GetFamily(standardName);
     const bool isAscii = (family == "ASCII");
@@ -305,7 +308,8 @@ EncodingType GetCodepointType(const Codepoint &cp,
         return EncodingType::Indeterminate;
     }
 
-    const auto codepoint = GetUtf8Character(target.data(), byteCount - 1);
+    const auto codepoint = GetUtf8Character(result.c_str(),
+            static_cast<std::int32_t>(result.size()));
     // If the encoding is ASCII compatible and has C1 controls not defined
     // and the codepoint converted to utf-8 returns a codepoint >= 0x80 of
     // type control it is treated as indeterminate for the given encoding.
@@ -349,31 +353,33 @@ std::string ToUtf8(const Codepoint &cp)
     return result;
 }
 
-std::string ToUtf8(const Codepoint &cp, const std::string &encoding)
+std::string ToUtf8(const Codepoint &cp, UConverter* conv)
 {
-    std::array<char, 2> source{};
-    std::array<char, 8> target{};
-    UErrorCode status = U_ZERO_ERROR;
+    if (conv == nullptr)
+    {
+        return {};
+    }
 
-    source[0] = static_cast<char>(cp.Value());
-    const auto targetLen = ucnv_convert(
-        "UTF-8",
-        encoding.c_str(),
+    UErrorCode status = U_ZERO_ERROR;
+    const auto source = static_cast<char>(cp.Value());
+    std::array<UChar, 4> target{};
+
+    const auto byteCount = ucnv_toUChars(
+        conv,
         target.data(),
-        static_cast<int32_t>(target.size()),
-        source.data(),
-        static_cast<int32_t>(source.size()),
+        static_cast<std::int32_t>(target.size()),
+        &source,
+        1U,
         &status
     );
 
     if (U_SUCCESS(status))
     {
-        if (targetLen < static_cast<int>(target.size()))
-        {
-            target[targetLen] = '\0';
-        }
+        icu::UnicodeString unicodeString(target.data(), byteCount);
+        std::string result;
+        unicodeString.toUTF8String(result);
 
-        return std::string(target.data());
+        return result;
     }
 
     return {};
@@ -687,12 +693,12 @@ OutputBomMode ToOutputBomMode(std::string outputBomString)
     return OutputBomMode::No;
 }
 
-std::array<EncodingType, 256U> GetCodepointTypes(const std::string &encoding)
+std::array<EncodingType, 256U> GetCodepointTypes(UConverter* conv)
 {
     std::array<EncodingType, 256U> result;
     static const auto max = static_cast<std::uint32_t>(result.size());
 
-    if (encoding == "none")
+    if (conv == nullptr)
     {
         // If there is no fallback encoding only codepoints
         // U+0000 - U+00FF are treated as "fallback" under the hood
@@ -721,7 +727,7 @@ std::array<EncodingType, 256U> GetCodepointTypes(const std::string &encoding)
     {
         for (Codepoint cp = 0U; cp < Codepoint(max); ++cp)
         {
-            result[cp.Value()] = GetCodepointType(cp, encoding);
+            result[cp.Value()] = GetCodepointType(cp, conv);
         }
     }
 
@@ -748,5 +754,26 @@ void PrepareConsoleForUtf8()
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 #endif
+}
+
+UConverter* CreateConverter(const std::string &encoding)
+{
+    UConverter* conv{};
+
+    if (encoding != "none")
+    {
+        UErrorCode status = U_ZERO_ERROR;
+        conv = ucnv_open(encoding.c_str(), &status);
+    }
+
+    return conv;
+}
+
+void CloseConverter(UConverter* conv)
+{
+    if (conv != nullptr)
+    {
+        ucnv_close(conv);
+    }
 }
 
