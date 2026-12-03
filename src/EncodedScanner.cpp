@@ -115,7 +115,7 @@ std::optional<Codepoint> EncodedScanner::TryGetUtf8CharacterFromBuffer(
     if ((ch1 & 0xF0) == 0xE0 && (ch2 & 0xC0) == 0x80 && (ch3 & 0xC0) == 0x80)
     {
         size = 3U;
-        return Codepoint((static_cast<uint32_t>(ch1) & 0x1FU) << 12U |
+        return Codepoint((static_cast<uint32_t>(ch1) & 0x0FU) << 12U |
                          (static_cast<uint32_t>(ch2) & 0x3FU) << 6U |
                          (static_cast<uint32_t>(ch3) & 0x3FU));
     }
@@ -127,7 +127,7 @@ std::optional<Codepoint> EncodedScanner::TryGetUtf8CharacterFromBuffer(
     {
         size = 4U;
         const auto codepoint =
-               Codepoint((static_cast<uint32_t>(ch1) & 0x1FU) << 18U |
+               Codepoint((static_cast<uint32_t>(ch1) & 0x07U) << 18U |
                          (static_cast<uint32_t>(ch2) & 0x3FU) << 12U |
                          (static_cast<uint32_t>(ch3) & 0x3FU) << 6U |
                          (static_cast<uint32_t>(ch4) & 0x3FU));
