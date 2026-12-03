@@ -105,7 +105,10 @@ int EncodingApplication::Run()
     assert(GetEncodingNames().size() == GetEncodingTypes().size());
     EncodedScanner scanner(istream_, fallbackEncoding_,
             std::move(excludeUnicodeCodepoints_));
-    std::unordered_map<EncodingType, CharacterStatistics> statistics;
+    using T = std::underlying_type_t<EncodingTypes>;
+    constexpr const std::uint8_t STATISTICS_SIZE =
+        static_cast<T>(EncodingType::Indeterminate) + 1U;
+    std::array<CharacterStatistics, STATISTICS_SIZE> statistics;
     std::optional<TypedCodepoint> optResult;
     const auto standardName = GetStandardName(conv_);
     const auto family = GetFamily(standardName);
@@ -121,7 +124,7 @@ int EncodingApplication::Run()
 
     for (const auto encodingType : GetEncodingTypes())
     {
-        statistics[encodingType] = CharacterStatistics();
+        statistics[static_cast<T>(encodingType)] = CharacterStatistics();
     }
 
     do
@@ -159,7 +162,7 @@ int EncodingApplication::Run()
                                            EncodingType::Control};
 
                 categories |= ToEncodingTypes(EncodingType::Control);
-                statistics[typed.type].Add(typed.codepoint);
+                statistics[static_cast<T>(typed.type)].Add(typed.codepoint);
 
                 if (withColor)
                 {
@@ -185,7 +188,7 @@ int EncodingApplication::Run()
             }
             else
             {
-                statistics[encodingType].Add(codepoint);
+                statistics[static_cast<T>(encodingType)].Add(codepoint);
             }
 
             if (withColor)
@@ -223,7 +226,9 @@ int EncodingApplication::Run()
         {
             const auto encodingType = GetEncodingTypes()[i];
 
-            sum += statistics[encodingType].GetCount();
+            const auto count =
+                statistics[static_cast<T>(encodingType)].GetCount();
+            sum += count;
             if ((categoryFilter_ & ToEncodingTypes(encodingType)) ==
                 EncodingTypes::None)
             {
@@ -232,8 +237,8 @@ int EncodingApplication::Run()
 
             lineStream.clear();
             lineStream.str("");
-            lineStream << statistics[encodingType].GetCount() << " " <<
-                GetEncodingNames()[i] << " characters";
+            lineStream << count << " " << GetEncodingNames()[i] <<
+                " characters";
             output_.PrintLine(withColor, lineStream.str());
         }
 
@@ -257,7 +262,7 @@ int EncodingApplication::Run()
                 continue;
             }
 
-            const auto &stat = statistics[encodingType];
+            const auto &stat = statistics[static_cast<T>(encodingType)];
             std::stringstream lineStream;
             bool hasNoGlyph = false;
 
@@ -331,7 +336,7 @@ int EncodingApplication::Run()
     if (isPrintUnicodeCodepoints_)
     {
         const auto encodingType = EncodingType::Unicode;
-        const auto &stat = statistics[encodingType];
+        const auto &stat = statistics[static_cast<T>(encodingType)];
         bool withDelimiter = false;
 
         for (const auto codepoint : stat.GetCodepoints())
