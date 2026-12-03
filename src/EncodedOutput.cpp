@@ -242,6 +242,25 @@ void EncodedOutput::PrintCategories(bool withColor, EncodingTypes categories)
 
 std::string EncodedOutput::AsUtf8String(const TypedCodepoint &tcp) const
 {
+    static bool isInitialized = false;
+    static std::array<std::string, 128U> asciiStrings{};
+    static std::array<std::string, 256U> fallbackStrings{};
+
+    if (!isInitialized)
+    {
+        for (std::uint32_t ch = 0U; ch < asciiStrings.size(); ++ch)
+        {
+            asciiStrings[ch] = ToUtf8(ch);
+        }
+
+        for (std::uint32_t ch = 0U; ch < fallbackStrings.size(); ++ch)
+        {
+            fallbackStrings[ch] = ToUtf8(ch, conv_);
+        }
+
+        isInitialized = true;
+    }
+
     const bool isCf =
         tcp.type == EncodingType::Unicode && u_iscntrl(tcp.codepoint.Value());
 
@@ -253,7 +272,7 @@ std::string EncodedOutput::AsUtf8String(const TypedCodepoint &tcp) const
             return AsControlCharacter(tcp.codepoint);
 
         case EncodingType::Ascii:
-            return ToUtf8(tcp.codepoint);
+            return asciiStrings[tcp.codepoint];
 
         case EncodingType::Unicode:
             if (u_charType(tcp.codepoint) == U_CONTROL_CHAR)
@@ -271,7 +290,7 @@ std::string EncodedOutput::AsUtf8String(const TypedCodepoint &tcp) const
             return ToUtf8(tcp.codepoint);
 
         case EncodingType::Fallback:
-            return ToUtf8(tcp.codepoint, conv_);
+            return fallbackStrings[tcp.codepoint];
     }
 
     return {};
