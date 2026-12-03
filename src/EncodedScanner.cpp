@@ -64,17 +64,20 @@ std::optional<TypedCodepoint> EncodedScanner::GetNext(unsigned &size)
     }
 
     // Check for UTF-8 encoded character (with min. 2-byte size)
-    const auto optCodepoint = TryGetUtf8CharacterFromBuffer(size, false);
-    if (optCodepoint.has_value())
+    if (offset_ < size_ && static_cast<signed char>(buffer_[offset_]) < 0)
     {
-        const auto &codepoint = optCodepoint.value();
-
-        if (!hasExcludes ||
-            excludeUnicodeCodepoints_.find(codepoint) ==
-            excludeUnicodeCodepoints_.cend())
+        const auto optCodepoint = TryGetUtf8CharacterFromBuffer(size, false);
+        if (optCodepoint.has_value())
         {
-            offset_ += size;
-            return TypedCodepoint{codepoint, EncodingType::Unicode};
+            const auto &codepoint = optCodepoint.value();
+
+            if (!hasExcludes ||
+                excludeUnicodeCodepoints_.find(codepoint) ==
+                excludeUnicodeCodepoints_.cend())
+            {
+                offset_ += size;
+                return TypedCodepoint{codepoint, EncodingType::Unicode};
+            }
         }
     }
 
