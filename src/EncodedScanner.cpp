@@ -24,7 +24,6 @@ SOFTWARE.
 
 #include "Codepoint.h"
 #include "EncodedScanner.h"
-#include <optional>
 #include <utility>
 #include <string>
 #include <unordered_set>
@@ -67,11 +66,10 @@ bool EncodedScanner::GetNext(unsigned &size, Codepoint &codepoint,
     // Check for UTF-8 encoded character (with min. 2-byte size)
     if (offset_ < size_ && static_cast<signed char>(buffer_[offset_]) < 0)
     {
-        const auto optCodepoint = TryGetUtf8CharacterFromBuffer(size, false);
-        if (optCodepoint.has_value())
-        {
-            const auto &cp = optCodepoint.value();
+        Codepoint cp;
 
+        if (TryGetUtf8CharacterFromBuffer(size, cp, false))
+        {
             if (!hasExcludes ||
                 excludeUnicodeCodepoints_.find(cp) ==
                 excludeUnicodeCodepoints_.cend())
@@ -98,8 +96,8 @@ bool EncodedScanner::GetNext(unsigned &size, Codepoint &codepoint,
     return false;
 }
 
-std::optional<Codepoint> EncodedScanner::TryGetUtf8CharacterFromBuffer(
-        unsigned &size, bool withSingleByte)
+bool EncodedScanner::TryGetUtf8CharacterFromBuffer(
+        unsigned &size, Codepoint &codepoint, bool withSingleByte)
 {
     const auto diff = size_ - offset_;
     const auto ch1 = diff >= 1U ? buffer_[offset_] : '\0';
@@ -107,7 +105,8 @@ std::optional<Codepoint> EncodedScanner::TryGetUtf8CharacterFromBuffer(
     if (withSingleByte && diff >= 1U && (ch1 & 0x80) == 0x00)
     {
         size = 1U;
-        return (Codepoint(ch1 & 0x7FU));
+        codepoint = Codepoint(ch1 & 0x7FU);
+        return true;
     }
 
     const auto ch2 = diff >= 2U ? buffer_[offset_ + 1U] : '\0';
@@ -115,8 +114,9 @@ std::optional<Codepoint> EncodedScanner::TryGetUtf8CharacterFromBuffer(
     if ((ch1 & 0xE0) == 0xC0 && (ch2 & 0xC0) == 0x80)
     {
         size = 2U;
-        return Codepoint((static_cast<uint32_t>(ch1) & 0x1FU) << 6U |
-                         (static_cast<uint32_t>(ch2) & 0x3FU));
+        codepoint = Codepoint((static_cast<uint32_t>(ch1) & 0x1FU) << 6U |
+                              (static_cast<uint32_t>(ch2) & 0x3FU));
+        return true;
     }
 
     const auto ch3 = diff >= 3U ? buffer_[offset_ + 2U] : '\0';
@@ -124,9 +124,10 @@ std::optional<Codepoint> EncodedScanner::TryGetUtf8CharacterFromBuffer(
     if ((ch1 & 0xF0) == 0xE0 && (ch2 & 0xC0) == 0x80 && (ch3 & 0xC0) == 0x80)
     {
         size = 3U;
-        return Codepoint((static_cast<uint32_t>(ch1) & 0x0FU) << 12U |
-                         (static_cast<uint32_t>(ch2) & 0x3FU) << 6U |
-                         (static_cast<uint32_t>(ch3) & 0x3FU));
+        codepoint = Codepoint((static_cast<uint32_t>(ch1) & 0x0FU) << 12U |
+                              (static_cast<uint32_t>(ch2) & 0x3FU) << 6U |
+                              (static_cast<uint32_t>(ch3) & 0x3FU));
+        return true;
     }
 
     const auto ch4 = diff >= 4U ? buffer_[offset_ + 3U] : '\0';
@@ -135,17 +136,17 @@ std::optional<Codepoint> EncodedScanner::TryGetUtf8CharacterFromBuffer(
         (ch4 & 0xC0) == 0x80)
     {
         size = 4U;
-        const auto codepoint =
-               Codepoint((static_cast<uint32_t>(ch1) & 0x07U) << 18U |
-                         (static_cast<uint32_t>(ch2) & 0x3FU) << 12U |
-                         (static_cast<uint32_t>(ch3) & 0x3FU) << 6U |
-                         (static_cast<uint32_t>(ch4) & 0x3FU));
-        if (codepoint <= Unicode::MAX)
+        const auto cp = Codepoint((static_cast<uint32_t>(ch1) & 0x07U) << 18U |
+                                  (static_cast<uint32_t>(ch2) & 0x3FU) << 12U |
+                                  (static_cast<uint32_t>(ch3) & 0x3FU) << 6U |
+                                  (static_cast<uint32_t>(ch4) & 0x3FU));
+        if (cp <= Unicode::MAX)
         {
-            return codepoint;
+            codepoint = cp;
+            return true;
         }
     }
 
-    return std::nullopt;
+    return false;
 }
 
