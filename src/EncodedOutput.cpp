@@ -73,25 +73,39 @@ EncodedOutput::EncodedOutput(
                     optOutputFilePath.value().string();
             throw std::runtime_error(messageStream.str());
         }
+
+        isWriteOutputFile_ = true;
     }
 }
 
-void EncodedOutput::Reset()
+EncodedOutput::~EncodedOutput()
 {
-    lineStream_.clear();
-    lineStream_.str("");
+    if (isWriteOutputFile_)
+    {
+        if (!outputFileBuffer_.empty())
+        {
+#ifdef _WIN32
+            outputFileStream_ << outputFileBuffer_ << "\r\n";
+#else
+            outputFileStream_ << outputFileBuffer_ << "\n";
+#endif
+        }
+
+        outputFileStream_.close();
+    }
 }
 
 void EncodedOutput::PrintLine(bool withColor, EncodingTypes categories,
         bool isLastLine)
 {
-    if (!isLastLine)
+    if (isWriteOutputFile_ && !isLastLine)
     {
 #ifdef _WIN32
-    outputFileStream_ << "\r\n";
+    outputFileStream_ << outputFileBuffer_ << "\r\n";
 #else
-    outputFileStream_ << "\n";
+    outputFileStream_ << outputFileBuffer_ << "\n";
 #endif
+    outputFileBuffer_.clear();
     }
 
     if (!printLines_)
@@ -136,10 +150,10 @@ void EncodedOutput::PrintLine(bool withColor, EncodingTypes categories,
         {
             UpdateColor(Color::RESET);
         }
-        ostream_ << lineStream_.str() << "\n";
+        ostream_ << lineBuffer_ << "\n";
     }
 
-    Reset();
+    lineBuffer_.clear();
     ++lineNumber_;
 }
 
@@ -148,7 +162,7 @@ void EncodedOutput::UpdateColor(const char *color)
     if (currentColor_ != color)
     {
         currentColor_ = color;
-        lineStream_ << currentColor_;
+        lineBuffer_.append(currentColor_);
     }
 }
 
@@ -174,17 +188,20 @@ void EncodedOutput::Output(const TypedCodepoint &tcp)
 {
     if (printLines_)
     {
-        lineStream_ << AsUtf8String(tcp);
+        lineBuffer_.append(AsUtf8String(tcp));
     }
 
-    if (!isBomProcessed)
+    if (!isBomProcessed_)
     {
-        isBomProcessed = true;
+        isBomProcessed_ = true;
 
         switch (outputBomMode_)
         {
             case OutputBomMode::Yes:
-                outputFileStream_ << Utf8::BOM;
+                if (isWriteOutputFile_)
+                {
+                    outputFileBuffer_.append(Utf8::BOM);
+                }
                 [[fallthrough]];
             case OutputBomMode::No:
                 if (tcp.codepoint == Codepoint(0xFEFF))
@@ -198,7 +215,10 @@ void EncodedOutput::Output(const TypedCodepoint &tcp)
         }
     }
 
-    outputFileStream_ << ConvertToUtf8(tcp);
+    if (isWriteOutputFile_)
+    {
+        outputFileBuffer_.append(ConvertToUtf8(tcp));
+    }
 }
 
 void EncodedOutput::PrintCategories(bool withColor, EncodingTypes categories)
