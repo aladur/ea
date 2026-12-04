@@ -28,7 +28,6 @@ SOFTWARE.
 #include "TypeDefinitions.h"
 #include <cstddef>
 #include <string>
-#include <sstream>
 #include <ostream>
 #include <fstream>
 #include <optional>
@@ -53,8 +52,8 @@ public:
             std::optional<std::string> optFilename = std::nullopt,
             std::optional<fs::path> optOutputFilePath = std::nullopt);
     EncodedOutput(std::ostream&& stream) = delete;
+    ~EncodedOutput();
 
-    void Reset();
     void PrintLine(bool withColor, EncodingTypes categories,
                    bool isLastLine = false);
     void PrintLine(bool withColor, const std::string &text);
@@ -70,8 +69,9 @@ protected:
 
 private:
     std::ostream &ostream_;
-    std::stringstream lineStream_;
+    std::string lineBuffer_;
     std::ofstream outputFileStream_;
+    std::string outputFileBuffer_;
     bool printLines_{};
     bool printFilename_{};
     bool printLineNumber_{};
@@ -84,7 +84,8 @@ private:
     std::size_t lineNumber_{1U};
     const char *currentColor_{};
     bool hasReplacementCharacter_{};
-    bool isBomProcessed{};
+    bool isBomProcessed_{};
+    bool isWriteOutputFile_{};
 };
 
 #endif
