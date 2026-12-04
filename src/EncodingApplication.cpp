@@ -109,7 +109,6 @@ int EncodingApplication::Run()
     constexpr const std::uint8_t STATISTICS_SIZE =
         static_cast<T>(EncodingType::Indeterminate) + 1U;
     std::array<CharacterStatistics, STATISTICS_SIZE> statistics;
-    std::optional<TypedCodepoint> optResult;
     const auto standardName = GetStandardName(conv_);
     const auto family = GetFamily(standardName);
     const bool isAscii = (family == "ASCII");
@@ -121,6 +120,7 @@ int EncodingApplication::Run()
     auto categories = EncodingTypes::None;
     const auto fallbackEncodingTypes = GetCodepointTypes(conv_);
     bool isCR = false;
+    bool hasInput = false;
 
     for (const auto encodingType : GetEncodingTypes())
     {
@@ -130,18 +130,17 @@ int EncodingApplication::Run()
     do
     {
         unsigned size{};
+        Codepoint codepoint;
+        EncodingType encodingType;
 
-        optResult = scanner.GetNext(size);
+        hasInput = scanner.GetNext(size, codepoint, encodingType);
 
-        if (optResult.has_value())
+        if (hasInput)
         {
-            const auto codepoint = optResult.value().codepoint;
-            if (optResult.value().type == EncodingType::Fallback)
+            if (encodingType == EncodingType::Fallback)
             {
-                optResult.value().type =
-                    fallbackEncodingTypes[codepoint.Value()];
+                encodingType = fallbackEncodingTypes[codepoint.Value()];
             }
-            auto encodingType = optResult.value().type;
 
             const bool isNewLine = encodingType == EncodingType::Control &&
                 ((isAscii && codepoint == Codepoint(0x0A)) ||
@@ -195,16 +194,16 @@ int EncodingApplication::Run()
             {
                 UpdateColor(encodingType);
             }
-            output_.Output(optResult.value());
+            output_.Output({codepoint, encodingType});
 
             if (isFirst)
             {
-                bomType = EvaluateBomType(optResult.value().codepoint, size);
+                bomType = EvaluateBomType(codepoint, size);
             }
         }
         isFirst = false;
 
-    } while (optResult.has_value());
+    } while (hasInput);
 
     output_.PrintLine(withColor, categories, true);
     categories = EncodingTypes::None;
