@@ -42,7 +42,8 @@ EncodedScanner::EncodedScanner(std::istream &istream,
 {
 }
 
-std::optional<TypedCodepoint> EncodedScanner::GetNext(unsigned &size)
+bool EncodedScanner::GetNext(unsigned &size, Codepoint &codepoint,
+        EncodingType &encodingType)
 {
     auto diff = size_ - offset_;
     size = 0U;
@@ -69,14 +70,17 @@ std::optional<TypedCodepoint> EncodedScanner::GetNext(unsigned &size)
         const auto optCodepoint = TryGetUtf8CharacterFromBuffer(size, false);
         if (optCodepoint.has_value())
         {
-            const auto &codepoint = optCodepoint.value();
+            const auto &cp = optCodepoint.value();
 
             if (!hasExcludes ||
-                excludeUnicodeCodepoints_.find(codepoint) ==
+                excludeUnicodeCodepoints_.find(cp) ==
                 excludeUnicodeCodepoints_.cend())
             {
                 offset_ += size;
-                return TypedCodepoint{codepoint, EncodingType::Unicode};
+                codepoint = cp;
+                encodingType = EncodingType::Unicode;
+
+                return true;
             }
         }
     }
@@ -84,12 +88,14 @@ std::optional<TypedCodepoint> EncodedScanner::GetNext(unsigned &size)
     if (offset_ < size_)
     {
         size = 1U;
-        return TypedCodepoint{
-                Codepoint{static_cast<uint32_t>(buffer_[offset_++] & 0xFFU)},
-                EncodingType::Fallback};
+        codepoint =
+            Codepoint{static_cast<uint32_t>(buffer_[offset_++] & 0xFFU)};
+        encodingType = EncodingType::Fallback;
+
+        return true;
     }
 
-    return std::nullopt;
+    return false;
 }
 
 std::optional<Codepoint> EncodedScanner::TryGetUtf8CharacterFromBuffer(

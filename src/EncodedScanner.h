@@ -41,7 +41,8 @@ public:
             const std::string &fallbackEncoding,
             std::unordered_set<Codepoint> excludeUnicodeCodepoints);
 
-    std::optional<TypedCodepoint> GetNext(unsigned &size);
+    bool GetNext(unsigned &size, Codepoint &codepoint,
+            EncodingType &encodingType);
 
 protected:
     std::optional<Codepoint> TryGetUtf8CharacterFromBuffer(
