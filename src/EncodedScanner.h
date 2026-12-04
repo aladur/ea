@@ -28,7 +28,6 @@ SOFTWARE.
 #include "Codepoint.h"
 #include "TypeDefinitions.h"
 #include <cstddef>
-#include <optional>
 #include <string>
 #include <array>
 #include <unordered_set>
@@ -45,8 +44,8 @@ public:
             EncodingType &encodingType);
 
 protected:
-    std::optional<Codepoint> TryGetUtf8CharacterFromBuffer(
-            unsigned &size, bool withSingleByte);
+    bool TryGetUtf8CharacterFromBuffer(unsigned &size, Codepoint &codepoint,
+            bool withSingleByte);
 
 private:
     std::istream &istream_;
