@@ -656,21 +656,22 @@ std::unordered_set<Codepoint> ToUnicodeCodepoints(
 
 EncodingTypes ToEncodingTypes(EncodingType encodingType)
 {
-    switch (encodingType)
+    static const std::array<EncodingTypes, 5U> encodingTypes{
+        EncodingTypes::Control,
+        EncodingTypes::Ascii,
+        EncodingTypes::Unicode,
+        EncodingTypes::Fallback,
+        EncodingTypes::Indeterminate,
+    };
+    using T = std::underlying_type_t<EncodingType>;
+    const auto index = static_cast<T>(encodingType);
+
+    if (index < encodingTypes.size())
     {
-        case EncodingType::Control:
-            return EncodingTypes::Control;
-        case EncodingType::Ascii:
-            return EncodingTypes::Ascii;
-        case EncodingType::Unicode:
-            return EncodingTypes::Unicode;
-        case EncodingType::Fallback:
-            return EncodingTypes::Fallback;
-        case EncodingType::Indeterminate:
-            return EncodingTypes::Indeterminate;
-        default:
-            return EncodingTypes::None;
+        return encodingTypes[index];
     }
+
+    return EncodingTypes::None;
 }
 
 OutputBomMode ToOutputBomMode(std::string outputBomString)
