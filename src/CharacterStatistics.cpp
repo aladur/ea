@@ -25,53 +25,96 @@ SOFTWARE.
 #include "CharacterStatistics.h"
 #include "Codepoint.h"
 #include <cstddef>
+#include <cstdint>
+#include <array>
 #include <vector>
-#include <unordered_map>
-#include <algorithm>
+#include <optional>
+
+CharacterStatistics::CharacterStatistics(std::size_t maxValue)
+  : maxValue_(maxValue)
+{
+    const auto blockCount = (maxValue_ % BLOCK_BASE == 0U) ?
+        maxValue_ >> BLOCK_BASE :
+        (maxValue_ >> BLOCK_BASE) + 1U;
+
+    for (std::size_t i = 0U; i < blockCount; ++i)
+    {
+        countForCodepoint.push_back(std::nullopt);
+    }
+}
 
 void CharacterStatistics::Add(Codepoint codepoint)
 {
-    countForCodepoint[codepoint] += 1;
+    if (codepoint.Value() <= maxValue_)
+    {
+        const auto blockIndex = codepoint.Value() >> BLOCK_BASE;
+
+        auto &optBlock = countForCodepoint[blockIndex];
+        if (!optBlock.has_value())
+        {
+            optBlock = std::array<std::size_t, BLOCK_SIZE>{};
+        }
+
+        ++optBlock.value()[codepoint.Value() % BLOCK_SIZE];
+    }
 }
 
 std::vector<Codepoint> CharacterStatistics::GetCodepoints() const
 {
     std::vector<Codepoint> result;
+    std::uint32_t codepoint = 0U;
 
-    for (const auto &item : countForCodepoint)
+    for (const auto &optBlock : countForCodepoint)
     {
-        result.push_back(item.first);
+        if (optBlock.has_value())
+        {
+            for (const auto &codepointCount : optBlock.value())
+            {
+                if (codepointCount != 0U)
+                {
+                    result.push_back(codepoint);
+                }
+                ++codepoint;
+            }
+        }
+        else
+        {
+            codepoint += BLOCK_SIZE;
+        }
     }
-
-    std::sort(result.begin(), result.end());
 
     return result;
 }
 
 std::size_t CharacterStatistics::GetCount(Codepoint codepoint) const
 {
-    const auto iter = countForCodepoint.find(codepoint);
-
-    if (iter != countForCodepoint.end())
+    if (codepoint.Value() <= maxValue_)
     {
-        return iter->second;
+        const auto blockIndex = codepoint.Value() >> BLOCK_BASE;
+        const auto &optBlock = countForCodepoint[blockIndex];
+
+        if (optBlock.has_value())
+        {
+            return optBlock.value()[codepoint.Value() % BLOCK_SIZE];
+        }
     }
 
     return 0U;
-}
-
-bool CharacterStatistics::Has(Codepoint codepoint) const
-{
-    return countForCodepoint.find(codepoint) != countForCodepoint.end();
 }
 
 std::size_t CharacterStatistics::GetCount() const
 {
     std::size_t count = 0U;
 
-    for (const auto &item : countForCodepoint)
+    for (const auto &optBlock : countForCodepoint)
     {
-        count += item.second;
+        if (optBlock.has_value())
+        {
+            for (const auto &codepointCount : optBlock.value())
+            {
+                count += codepointCount;
+            }
+        }
     }
 
     return count;
