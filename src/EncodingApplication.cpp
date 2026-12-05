@@ -121,13 +121,18 @@ int EncodingApplication::Run()
     const auto fallbackEncodingTypes = GetCodepointTypes(conv_);
     bool isCR = false;
     bool hasInput = false;
+    bool isCollectStatistics = isPrintUnicodeCodepoints_ || printSummary_ ||
+        statisticsMode_ != StatisticsMode::None;
 
-    for (const auto encodingType : GetEncodingTypes())
+    if (isCollectStatistics)
     {
-        const auto maxValue = ((encodingType == EncodingType::Unicode) ?
-             Unicode::MAX.Value() : 255U);
-        statistics[static_cast<T>(encodingType)] =
-            CharacterStatistics(maxValue);
+        for (const auto encodingType : GetEncodingTypes())
+        {
+            const auto maxValue = ((encodingType == EncodingType::Unicode) ?
+                 Unicode::MAX.Value() : 255U);
+            statistics[static_cast<T>(encodingType)] =
+                CharacterStatistics(maxValue);
+        }
     }
 
     do
@@ -164,7 +169,10 @@ int EncodingApplication::Run()
                                            EncodingType::Control};
 
                 categories |= ToEncodingTypes(EncodingType::Control);
-                statistics[static_cast<T>(typed.type)].Add(typed.codepoint);
+                if (isCollectStatistics)
+                {
+                    statistics[static_cast<T>(typed.type)].Add(typed.codepoint);
+                }
 
                 if (withColor)
                 {
@@ -188,7 +196,7 @@ int EncodingApplication::Run()
                 categories = EncodingTypes::None;
                 continue;
             }
-            else
+            else if (isCollectStatistics)
             {
                 statistics[static_cast<T>(encodingType)].Add(codepoint);
             }
