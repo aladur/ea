@@ -108,7 +108,7 @@ int EncodingApplication::Run()
     using T = std::underlying_type_t<EncodingTypes>;
     constexpr const std::uint8_t STATISTICS_SIZE =
         static_cast<T>(EncodingType::Indeterminate) + 1U;
-    std::array<CharacterStatistics, STATISTICS_SIZE> statistics;
+    std::array<CharacterStatistics, STATISTICS_SIZE> statistics{};
     const auto standardName = GetStandardName(conv_);
     const auto family = GetFamily(standardName);
     const bool isAscii = (family == "ASCII");
@@ -124,7 +124,10 @@ int EncodingApplication::Run()
 
     for (const auto encodingType : GetEncodingTypes())
     {
-        statistics[static_cast<T>(encodingType)] = CharacterStatistics();
+        const auto maxValue = ((encodingType == EncodingType::Unicode) ?
+             Unicode::MAX.Value() : 255U);
+        statistics[static_cast<T>(encodingType)] =
+            CharacterStatistics(maxValue);
     }
 
     do

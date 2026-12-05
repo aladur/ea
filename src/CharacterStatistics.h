@@ -27,20 +27,30 @@ SOFTWARE.
 
 #include "Codepoint.h"
 #include <cstddef>
+#include <array>
 #include <vector>
-#include <unordered_map>
+#include <optional>
 
 class CharacterStatistics
 {
 public:
+    CharacterStatistics() = default;
+    CharacterStatistics(std::size_t maxValue);
+
     void Add(Codepoint codepoint);
     std::vector<Codepoint> GetCodepoints() const;
     std::size_t GetCount(Codepoint codepoint) const;
-    bool Has(Codepoint codepoint) const;
     std::size_t GetCount() const;
 
+    // Store the count per codepoint in a sparse array, containing blocks.
+    // The size of one block is fixed and a power of 2.
+    static constexpr const size_t BLOCK_BASE{8U};
+    static constexpr const size_t BLOCK_SIZE{1 << BLOCK_BASE};
+
 private:
-    std::unordered_map<Codepoint, std::size_t> countForCodepoint;
+    std::size_t maxValue_{0U};
+    using T = std::vector<std::optional<std::array<std::size_t, BLOCK_SIZE>>>;
+    T countForCodepoint;
 };
 
 #endif
