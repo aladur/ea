@@ -121,21 +121,19 @@ int EncodingApplication::Run()
     const auto fallbackEncodingTypes = GetCodepointTypes(conv_);
     bool isCR = false;
     bool hasInput = false;
+    unsigned size{};
+    Codepoint codepoint;
+    EncodingType encodingType;
 
-    for (const auto encodingType : GetEncodingTypes())
+    for (const auto type : GetEncodingTypes())
     {
-        const auto maxValue = ((encodingType == EncodingType::Unicode) ?
+        const auto maxValue = ((type == EncodingType::Unicode) ?
              Unicode::MAX.Value() : 255U);
-        statistics[static_cast<T>(encodingType)] =
-            CharacterStatistics(maxValue);
+        statistics[static_cast<T>(type)] = CharacterStatistics(maxValue);
     }
 
     do
     {
-        unsigned size{};
-        Codepoint codepoint;
-        EncodingType encodingType;
-
         hasInput = scanner.GetNext(size, codepoint, encodingType);
 
         if (hasInput)
