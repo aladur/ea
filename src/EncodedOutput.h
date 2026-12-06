@@ -28,6 +28,7 @@ SOFTWARE.
 #include "TypeDefinitions.h"
 #include <cstddef>
 #include <string>
+#include <array>
 #include <ostream>
 #include <fstream>
 #include <optional>
@@ -64,7 +65,6 @@ public:
 
 protected:
     void PrintCategories(bool withColor, EncodingTypes categories);
-    std::string AsUtf8String(const TypedCodepoint &tcp) const;
     std::string ConvertToUtf8(const TypedCodepoint &tcp);
 
 private:
@@ -81,6 +81,7 @@ private:
     UConverter* conv_;
     std::string filename_;
     std::optional<fs::path> optOutputFilePath_;
+    std::array<std::string, 256U> fallbackStrings_;
     std::size_t lineNumber_{1U};
     const char *currentColor_{};
     bool hasReplacementCharacter_{};
