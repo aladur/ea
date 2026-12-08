@@ -52,12 +52,12 @@ extern bool IsSingleByteEncoding(const std::string &encoding);
 extern std::string ToUtf8(const Codepoint &cp);
 extern std::string ToUtf8(const Codepoint &cp, UConverter* conv);
 extern std::string AsHex(const std::string &data);
-extern std::string AsEscaped(const Codepoint &cp);
+extern std::string AsUnicodeEscaped(const Codepoint &cp);
 extern void OutputAvailableStandards(std::ostream &os);
 extern void OutputAvailableEncodings(std::ostream &os,
         const std::string &standard, bool withAliases, bool isSingleByte);
 bool IsValidStandard(std::string standard);
-extern std::string AsControlCharacter(const Codepoint &cp);
+extern std::string AsHexEscaped(const Codepoint &cp);
 extern Codepoint GetUtf8Character(const char *data, int size);
 extern EncodingTypes ToCategories(const std::string categoryString,
         std::string &invalidCategory);
@@ -118,5 +118,19 @@ inline EncodingTypes operator~ (EncodingTypes rhs)
     return static_cast<EncodingTypes>(~static_cast<T1>(rhs));
 }
 
+inline bool HasNoGlyph(Codepoint cp)
+{
+    const auto charType = u_charType(cp.Value());
+
+    return
+        // ISO control characters, Cc U+0000 .. U+001F and U+007F .. U+009F.
+        charType == U_CONTROL_CHAR ||
+        // Invisible codepoints, Cf and also Mn, Lo, Cn
+        u_hasBinaryProperty(cp.Value(), UCHAR_DEFAULT_IGNORABLE_CODE_POINT) ||
+        // Surrogates, Cs U+D800 .. U+DFFF
+        U_IS_SURROGATE(cp.Value()) ||
+        // Non assigned, Cn
+        U_IS_UNICODE_NONCHAR(cp.Value());
+}
 #endif
 
