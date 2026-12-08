@@ -41,11 +41,11 @@ EncodedScanner::EncodedScanner(std::istream &istream,
 {
 }
 
-bool EncodedScanner::GetNext(unsigned &size, Codepoint &codepoint,
-        EncodingType &encodingType)
+bool EncodedScanner::GetNext(Codepoint &codepoint, EncodingType &encodingType,
+        std::string &asString)
 {
     auto diff = size_ - offset_;
-    size = 0U;
+    unsigned size = 0U;
 
     if (diff < 4U)
     {
@@ -74,6 +74,7 @@ bool EncodedScanner::GetNext(unsigned &size, Codepoint &codepoint,
                 excludeUnicodeCodepoints_.find(cp) ==
                 excludeUnicodeCodepoints_.cend())
             {
+                asString = std::string(&buffer_[offset_], size);
                 offset_ += size;
                 codepoint = cp;
                 encodingType = EncodingType::Unicode;
@@ -85,9 +86,9 @@ bool EncodedScanner::GetNext(unsigned &size, Codepoint &codepoint,
 
     if (offset_ < size_)
     {
-        size = 1U;
-        codepoint =
-            Codepoint{static_cast<uint32_t>(buffer_[offset_++] & 0xFFU)};
+        asString.clear();
+        asString.push_back(static_cast<char>(buffer_[offset_++]));
+        codepoint = Codepoint{static_cast<uint32_t>(asString[0] & 0xFF)};
         encodingType = EncodingType::Fallback;
 
         return true;

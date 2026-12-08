@@ -137,11 +137,11 @@ int EncodingApplication::Run()
 
     do
     {
-        unsigned size{};
         Codepoint codepoint;
         EncodingType encodingType;
+        std::string asString;
 
-        hasInput = scanner.GetNext(size, codepoint, encodingType);
+        hasInput = scanner.GetNext(codepoint, encodingType, asString);
 
         if (hasInput)
         {
@@ -178,7 +178,7 @@ int EncodingApplication::Run()
                 {
                     UpdateColor(encodingType);
                 }
-                output_.Output(typed);
+                output_.Output(typed, asString);
             }
 
             if (isCR)
@@ -205,11 +205,12 @@ int EncodingApplication::Run()
             {
                 UpdateColor(encodingType);
             }
-            output_.Output({codepoint, encodingType});
+            output_.Output({codepoint, encodingType}, asString);
 
             if (isFirst)
             {
-                bomType = EvaluateBomType(codepoint, size);
+                bomType = EvaluateBomType(codepoint,
+                        static_cast<unsigned>(asString.size()));
             }
         }
         isFirst = false;
@@ -281,7 +282,6 @@ int EncodingApplication::Run()
 
             for (const auto codepoint : stat.GetCodepoints())
             {
-                bool isCf = u_iscntrl(codepoint.Value());
                 const auto count = stat.GetCount(codepoint);
                 std::string utf8Char =
                     (encodingType == EncodingType::Fallback) ?
@@ -302,7 +302,7 @@ int EncodingApplication::Run()
                         hexDigits = AsHex(utf8Char);
                     }
 
-                    if (u_charType(codepoint) == U_CONTROL_CHAR || isCf)
+                    if (HasNoGlyph(codepoint))
                     {
                         utf8Char = Utf8::DOTTED_SQUARE;
                         hasNoGlyph = true;

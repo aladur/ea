@@ -402,24 +402,20 @@ std::string AsHex(const std::string &data)
     return stream.str();
 }
 
-std::string AsEscaped(const Codepoint &cp)
+std::string AsUnicodeEscaped(const Codepoint &cp)
 {
-    std::stringstream stream;
+    const bool isBig = (cp.Value() > 0xFFFFU);
+    std::string result{"\\u"};
 
-    if (cp.Value() <= 0xFFFF)
+    if (isBig)
     {
-       stream << "\\u" <<
-            std::uppercase << std::setw(4) <<
-            std::setfill('0') << std::hex << cp.Value();
-    }
-    else
-    {
-       stream << "\\U" <<
-            std::uppercase << std::setw(8) <<
-            std::setfill('0') << std::hex << cp.Value();
+        result[1] = 'U';
+        result.append(std::string(2U, '0'));
     }
 
-    return stream.str();
+    result.append(to_hex_string(cp));
+
+    return result;
 }
 
 bool IsValidStandard(std::string standard)
@@ -511,7 +507,7 @@ void OutputAvailableEncodings(std::ostream &os, const std::string &standard,
     }
 }
 
-std::string AsControlCharacter(const Codepoint &cp)
+std::string AsHexEscaped(const Codepoint &cp)
 {
     if (cp > Unicode::MAX)
     {

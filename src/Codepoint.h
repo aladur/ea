@@ -25,10 +25,14 @@ SOFTWARE.
 #ifndef CODEPOINT_INCLUDED
 #define CODEPOINT_INCLUDED
 
+#include <cstddef>
 #include <cstdint>
 #include <ios>
 #include <iomanip>
 #include <functional>
+#include <charconv>
+#include <string>
+#include <array>
 #include <ostream>
 #include <iostream>
 #include <unicode/uchar.h>
@@ -104,6 +108,54 @@ inline std::ostream& operator<<(std::ostream& os, const Codepoint& cp)
         std::hex << cp.Value();
 
     return os;
+}
+
+inline std::string to_hex_string(Codepoint cp)
+{
+    std::string str;
+    std::array<char, 10> buf{};
+    const auto minDigits = (cp.Value() > 0xFFFFU) ? 6 : 4;
+
+    const auto res =
+        std::to_chars(buf.data(), buf.data() + buf.size(), cp.Value(), 16U);
+    bool result = (res.ec == std::errc() && *res.ptr == '\0');
+
+    if (result)
+    {
+        const auto digits = static_cast<int>(res.ptr - buf.data());
+        // MSVC does not allow auto *iter
+        // NOLINTNEXTLINE(readability-qualified-auto)
+        for (auto iter = buf.begin(); iter != buf.begin() + digits; ++iter)
+        {
+            if (*iter >= 'a' && *iter <= 'z')
+            {
+                *iter = static_cast<char>(*iter - ('z' - 'Z'));
+            }
+        }
+
+        if (minDigits > digits)
+        {
+            str.append(std::string(minDigits - digits, '0'));
+        }
+
+        str.append(std::string(buf.data(), digits));
+    }
+
+    return str;
+}
+
+inline std::string to_string(Codepoint cp)
+{
+    auto hexString = to_hex_string(cp);
+
+    if (!hexString.empty())
+    {
+        std::string result("U+");
+        result.append(hexString);
+        return result;
+    }
+
+    return hexString;
 }
 
 namespace std {

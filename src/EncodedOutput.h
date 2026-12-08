@@ -59,7 +59,8 @@ public:
                    bool isLastLine = false);
     void PrintLine(bool withColor, const std::string &text);
     void UpdateColor(const char *color);
-    void Output(const TypedCodepoint &typedCodepoint);
+    void Output(const TypedCodepoint &typedCodepoint,
+            const std::string &asString);
     bool HasReplacementCharacter() const;
     const std::optional<fs::path> &GetOptOutputFilePath() const;
 

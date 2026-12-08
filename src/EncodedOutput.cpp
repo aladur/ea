@@ -191,7 +191,8 @@ void EncodedOutput::PrintLine(bool withColor, const std::string &text)
     ostream_ << text << "\n";
 }
 
-void EncodedOutput::Output(const TypedCodepoint &tcp)
+void EncodedOutput::Output(const TypedCodepoint &tcp,
+        const std::string &asString)
 {
     if (printLines_)
     {
@@ -206,26 +207,15 @@ void EncodedOutput::Output(const TypedCodepoint &tcp)
                 break;
 
             case EncodingType::Unicode:
-                if (u_charType(tcp.codepoint) == U_CONTROL_CHAR)
-                {
-                    std::stringstream stream;
-                    stream << tcp.codepoint;
-                    lineBuffer_.append(stream.str());
-                }
-                else if (u_iscntrl(tcp.codepoint.Value()))
-                {
-                    lineBuffer_.append(AsEscaped(tcp.codepoint));
-                }
-                else
-                {
-                    lineBuffer_.append(ToUtf8(tcp.codepoint));
-                }
+                lineBuffer_.append(
+                        HasNoGlyph(tcp.codepoint) ?
+                        AsUnicodeEscaped(tcp.codepoint) : asString);
                 break;
 
             case EncodingType::Control:
             [[fallthrough]];
             case EncodingType::Indeterminate:
-                lineBuffer_.append(AsControlCharacter(tcp.codepoint));
+                lineBuffer_.append(AsHexEscaped(tcp.codepoint));
                 break;
         }
     }
@@ -256,7 +246,11 @@ void EncodedOutput::Output(const TypedCodepoint &tcp)
             }
         }
 
-        outputFileBuffer_.append(ConvertToUtf8(tcp));
+        outputFileBuffer_.append(
+                (tcp.type == EncodingType::Ascii ||
+                 tcp.type == EncodingType::Unicode ||
+                 tcp.type == EncodingType::Control) ?
+                asString : ConvertToUtf8(tcp));
     }
 }
 
@@ -301,38 +295,18 @@ void EncodedOutput::PrintCategories(bool withColor, EncodingTypes categories)
 
 std::string EncodedOutput::ConvertToUtf8(const TypedCodepoint &tcp)
 {
-    static bool isInitialized = false;
-    static std::array<std::string, 128U> asciiStrings{};
-    static std::array<std::string, 256U> fallbackStrings{};
-
-    if (!isInitialized)
-    {
-        for (std::uint8_t ch = 0U; ch < asciiStrings.size(); ++ch)
-        {
-            asciiStrings[ch] = std::string(1, ch);
-        }
-
-        for (std::uint32_t ch = 0U; ch < fallbackStrings.size(); ++ch)
-        {
-            fallbackStrings[ch] = ToUtf8(ch, conv_);
-        }
-
-        isInitialized = true;
-    }
-
     switch (tcp.type)
     {
         case EncodingType::Control:
-            return std::string(1, tcp.codepoint & '\xFF');
-
+            [[fallthrough]];
         case EncodingType::Ascii:
-            return asciiStrings[tcp.codepoint & 0xFFU];
+            return std::string(1, static_cast<char>(tcp.codepoint.Value()));
 
         case EncodingType::Unicode:
             return ToUtf8(tcp.codepoint);
 
         case EncodingType::Fallback:
-            return fallbackStrings[tcp.codepoint & 0xFFU];
+            return fallbackStrings_[tcp.codepoint & 0xFFU];
 
         case EncodingType::Indeterminate:
             // For unknown codepoint use UTF-8 replacement character.
