@@ -85,11 +85,13 @@ jobs:
           file=icu4c-${version}-Win64-MSVC2022.zip
           s256=446b671f9437227daa79e221d4521d75793f9ecd65ac44c06e34dd848f201ac2
           urlbase=https://github.com/unicode-org/icu/releases/download
+          dir=icu4c_install
           echo $s256 $file > ${file}.sha256sum.txt
           curl -sS --retry 3 -L ${urlbase}/release-${version}/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt
-          mkdir icu4c_install
-          unzip $file -d icu4c_install
+          mkdir $dir
+          powershell.exe -NoProfile -NonInteractive -Command \
+          "Expand-Archive -LiteralPath '$file' -DestinationPath '$dir' -Force"
 
       - name: Build ea
         shell: bash
@@ -133,7 +135,8 @@ jobs:
           echo $s256 $file > ${file}.sha256sum.txt
           curl -sS --retry 3 -L ${urlbase}/$NSIS_VERSION/${file}/download -o $file
           sha256sum -c ${file}.sha256sum.txt
-          unzip $file
+          powershell.exe -NoProfile -NonInteractive -Command \
+          "Expand-Archive -LiteralPath '$file' -DestinationPath . -Force"
           echo ==== Download and install EnVar plugin
           file=EnVar-Plugin.zip
           s256=e5b337fcad68252d18282f7259a0306053626e41b9480fa09df3fab012b85e00
@@ -141,7 +144,8 @@ jobs:
           echo $s256 $file > ${file}.sha256sum.txt
           curl -sS --retry 3 -L ${urlbase}/v$ENVAR_VERSION/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt
-          unzip $file -d $nsis
+          powershell.exe -NoProfile -NonInteractive -Command \
+          "Expand-Archive -LiteralPath '$file' -DestinationPath '$nsis' -Force"
 
       - name: Create Installer
         shell: bash
@@ -149,7 +153,7 @@ jobs:
           nsis=nsis-$NSIS_VERSION
           echo Download VC++ Redistributable
           file=vc_redist.x64.exe
-          s256=9c02c9ed120f671b900e6b9471d890e3b2414117a7e53f4ae2e855466fa2b7c9
+          s256=7aca0477c32519e54d888102ecf02495c8c05f83d61858a73bf75958ddc29835
           echo $s256 $file > ${file}.sha256sum.txt
           curl -sS --retry 3 -L https://aka.ms/vc14/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt

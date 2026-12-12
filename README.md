@@ -38,6 +38,72 @@ Command line options
 - Optionally set a category filter to control which lines are printed.
 - Optionally write an UTF-8 converted file.
 
-For now `ea` is focused on UTF-8 encoded files (or streams) optionally mixed with any second single-byte encoding, the so called fallback encoding, like Windows-1252 or ISO-8859-1. By default a well encoded UTF-8 codepoint has priority over the fallback encoding.
+For now `ea` is focused on [UTF-8](https://en.wikipedia.org/wiki/UTF-8) encoded files (or streams) optionally mixed with any second single-byte encoding, the so called fallback encoding, like [Windows-1252](https://en.wikipedia.org/wiki/Windows-1252]) or [ISO-8859-1](https://en.wikipedia.org/wiki/ISO/IEC_8859-1). By default a well encoded UTF-8 codepoint has priority over the fallback encoded one.
 
 `ea` is not capable to resolve [Mojibake](https://en.wikipedia.org/wiki/Mojibake).
+
+## Usage Examples
+
+In the following screenshots the command input is printed in bright magenta. `ea` output are the original colors without theme modifications.
+
+### Print File With Colors
+
+Each category has a different color, `--encoding|-e` sets the fallback encoding.
+
+* CONTROL characters in cyan as escaped hex value
+* ASCII characters in black/white
+* UNICODE characters in green, characters without a glyph as escaped unicode value
+* FALLBACK encoding characters in yellow
+* INDETERMINATE characters in red as escaped hex value
+
+[ASCII](https://en.wikipedia.org/wiki/ASCII) and CONTROL (more precise [C0 and C1 control characters](https://en.wikipedia.org/wiki/C0_and_C1_control_codes]) plus `DEL`, `7F`) are a subset of UNICODE, for multiple reasons `ea` treats them as separate categories.
+
+![Screenshot](docs/images/all_fb.png)
+
+### Print File With Options
+
+Each line starting with filename `--with-filename|-H`, linenumber `--linenumber|-n` and used categories per line `--categories-per-line|-C`. `--filter|-f` defines a filter which categories per line to print. `-f f,i` only prints lines containing (f)allback or (i)ndeterminate characters.
+
+![Screenshot](docs/images/all_fb_opt.png)
+
+### Print Multiple File With Options
+
+Multiple input files can be processed. `-f f` only prints lines containing (f)allback encoded characters.
+
+![Screenshot](docs/images/multi_fb_opt.png)
+
+### Print EBCDIC Encoded File
+
+Any encoding supported by ICU is available. [EBCDIC](https://en.wikipedia.org/wiki/EBCDIC) in comparison to most other encodings is not ASCII compatible (even newline or space has a different code as in ASCII). In `ea` by default a well encoded UTF-8 codepoint has priority over a fallback encoded one. This can be changed by defining a list of unicode codepoints not to be treated as UTF-8 with `--exclude-unicode <list>`. To list all codepoints identified as UTF-8 characters `--exclude-unicode list` can be used.
+
+![Screenshot](docs/images/ebcdic_fb.png)
+
+### Print File Summary
+
+Prints the total count of characters in each category `--count|-c` and the total character sum `--total|-t`. CONTROL does not contain newline characters.
+
+![Screenshot](docs/images/all_cnt.png)
+
+### Print Character Statistics
+
+It prints the count of each character `--statistics|-s` together with full character properties `--statistics_mode full`. It prints the Unicode block and character name together with the Unicode codepoint and UTF-8 hex representation.
+
+![Screenshot](docs/images/all_stat.png)
+
+### Print File BOM
+
+It prints the file [BOM](https://en.wikipedia.org/wiki/Byte_order_mark) type `--bom|-b`.
+
+![Screenshot](docs/images/all_utf8_bom.png)
+
+### Output Reencoded File
+
+If the fallback encoding has been correctly detected the file can be converted into a UTF-8 encoded file `--output-file|-o`. With `(--output-bom|-B) yes` the output file has a BOM.
+
+![Screenshot](docs/images/cp1252_out.png)
+
+### Output Reencoded EBCDIC File
+
+Reencoding works with any supported encoding, for example EBCDIC. The following example is a conversion from an `cp037` EBCDIC encoding into pure ASCII.
+
+![Screenshot](docs/images/ebcdic_out.png)
