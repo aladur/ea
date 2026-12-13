@@ -15,7 +15,7 @@ on:
       - 'LICENSE'
 env:
     BOOST_VERSION: "1.92.0"
-    NSIS_VERSION: "3.12"
+    NSIS_VERSION: "3.13"
     ENVAR_VERSION: "0.3.1"
 
 jobs:
@@ -130,7 +130,7 @@ jobs:
           echo ==== Download and install NSIS installer
           nsis=nsis-$NSIS_VERSION
           file=${nsis}.zip
-          s256=56581f90db321581c5381193d796fffcf2d24b2f8fed2160a6c6a3baa67f2c4f
+          s256=ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8
           urlbase=https://sourceforge.net/projects/nsis/files/NSIS%203
           echo $s256 $file > ${file}.sha256sum.txt
           curl -sS --retry 3 -L ${urlbase}/$NSIS_VERSION/${file}/download -o $file
