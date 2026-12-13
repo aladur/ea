@@ -82,8 +82,14 @@ jobs:
         shell: bash
         run: |
           version=78.3
-          file=icu4c-${version}-Win64-MSVC2022.zip
+          msvc=MSVC2022
           s256=446b671f9437227daa79e221d4521d75793f9ecd65ac44c06e34dd848f201ac2
+          if [[ "${{ matrix.os }}" == "windows-2025" ]]; then
+              version=79.1
+              msvc=MSVC2026
+              s256=c4ae1cbadb4187007f76f8b1bcf3a10deb699395ab3c74df01362bfdfa0f1ac2
+          fi
+          file=icu4c-${version}-Win64-${msvc}.zip
           urlbase=https://github.com/unicode-org/icu/releases/download
           dir=icu4c_install
           echo $s256 $file > ${file}.sha256sum.txt
@@ -104,8 +110,12 @@ jobs:
             -DCMAKE_INSTALL_DIR=${pwd}/ea_install
           cmake --build ea_build --config Release
           cmake --install ea_build --config Release --strip --prefix=install
-          cp icu4c_install/bin64/icudt78.dll install/bin
-          cp icu4c_install/bin64/icuuc78.dll install/bin
+          icu_major=78
+          if [[ "${{ matrix.os }}" == "windows-2025" ]]; then
+              icu_major=79
+          fi
+          cp icu4c_install/bin64/icudt${icu_major}.dll install/bin
+          cp icu4c_install/bin64/icuuc${icu_major}.dll install/bin
           version=`grep -oP 'CMAKE_PROJECT_VERSION:STATIC=\K.*' ea_build/CMakeCache.txt`
           prerel=`grep -oP 'VERSION_PRERELEASE:STRING=\K.*' ea_build/CMakeCache.txt`
           echo APPVERSION=${version} >> $GITHUB_ENV
@@ -157,6 +167,10 @@ jobs:
           echo $s256 $file > ${file}.sha256sum.txt
           curl -sS --retry 3 -L https://aka.ms/vc14/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt
+          if [[ "${{ matrix.os }}" == "windows-2025" ]]; then
+              sed -i "s/icudt78/icudt79/" installer/ea.nsi
+              sed -i "s/icuuc78/icuuc79/" installer/ea.nsi
+          fi
           ${nsis}/makensis \
               //DAPPVERSION=$APPVERSION \
               //DFULLVERSION=$FULLVERSION \
