@@ -1,109 +1,135 @@
 <p align="center">
- <svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
-  <rect width="i128" height="128" fill="white"/>
-  <image href="https://raw.githubusercontent.com/aladur/ea/main/ea.ico" width="128" height="128"/>
- </svg>
+  <svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+    <rect width="128" height="128" fill="white"/>
+    <image href="https://raw.githubusercontent.com/aladur/ea/main/ea.ico" width="128" height="128"/>
+  </svg>
 </p>
 
 # ea - Character Encoding Analyzer
 
 [![Windows build](https://github.com/aladur/ea/actions/workflows/windows-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/windows-build.yml)
 [![Linux build](https://github.com/aladur/ea/actions/workflows/linux-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/linux-build.yml)
-[![MacOS build](https://github.com/aladur/ea/actions/workflows/macos-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/macos-build.yml)
+[![macOS build](https://github.com/aladur/ea/actions/workflows/macos-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/macos-build.yml)
 
-![github commit activity](https://img.shields.io/github/commit-activity/y/aladur/ea?style=plastic)
+![Commit activity](https://img.shields.io/github/commit-activity/y/aladur/ea?style=plastic)
 [![Total commits](https://img.shields.io/github/commit-activity/t/aladur/ea?label=total%20commits)](https://github.com/aladur/ea/commits)
-![github last commit](https://img.shields.io/github/last-commit/aladur/ea?style=plastic&color=blue)
-[![license](https://img.shields.io/github/license/aladur/ea?style=plastic&color=blue)](https://github.com/aladur/ea/blob/master/LICENSE)
-[![github top language](https://img.shields.io/github/languages/top/aladur/ea?style=plastic)](https://github.com/search?q=repo%3Aaladur%2Fea++language%3AC%2B%2B&type=code)
-![github repo size](https://img.shields.io/github/repo-size/aladur/ea?style=plastic)
-![made for fun](https://img.shields.io/badge/made_with-fun-blue?style=plastic)
-![github created](https://img.shields.io/github/created-at/aladur/ea?color=blue&style=plastic)
+![Last commit](https://img.shields.io/github/last-commit/aladur/ea?style=plastic&color=blue)
+[![License](https://img.shields.io/github/license/aladur/ea?style=plastic&color=blue)](https://github.com/aladur/ea/blob/master/LICENSE)
+[![Top language](https://img.shields.io/github/languages/top/aladur/ea?style=plastic)](https://github.com/search?q=repo%3Aaladur%2Fea++language%3AC%2B%2B&type=code)
+![Repository size](https://img.shields.io/github/repo-size/aladur/ea?style=plastic)
+![Made for fun](https://img.shields.io/badge/made_with-fun-blue?style=plastic)
+![Repository created](https://img.shields.io/github/created-at/aladur/ea?color=blue&style=plastic)
 
 ## Overview
 
-Analyze files or standard input for character encoding categories:
+`ea` analyzes files or standard input and classifies characters according to their encoding:
 
-- CONTROL characters (excluding newline).
-- ASCII encoded characters.
-- UNICODE encoded characters.
-- (optionally) Characters encoded as FALLBACK encoding.
-- Characters with INDETERMINATE encoding.
+- **CONTROL**: control characters, except newline characters
+- **ASCII**: ASCII characters
+- **UNICODE**: Unicode characters
+- **FALLBACK**: characters decoded with the optional fallback encoding
+- **INDETERMINATE**: characters whose encoding cannot be determined
 
-Command line options
+The available command-line options allow you to:
 
-- Print file content in different colors per category.
-- Alternatively print character counts per category, or per character within each category.
-- Optionally print filename and/or line number with output lines.
-- Optionally set a category filter to control which lines are printed.
-- Optionally write an UTF-8 converted file.
+- Print file content using a separate color for each character category.
+- Print character counts for categories or for individual characters.
+- Include file names and line numbers in the output.
+- Filter output to lines containing specific categories.
+- Write the analyzed content as a UTF-8 encoded file.
 
-For now `ea` is focused on [UTF-8](https://en.wikipedia.org/wiki/UTF-8) encoded files (or streams) optionally mixed with any second single-byte encoding, the so called fallback encoding, like [Windows-1252](https://en.wikipedia.org/wiki/Windows-1252]) or [ISO-8859-1](https://en.wikipedia.org/wiki/ISO/IEC_8859-1). By default a well encoded UTF-8 codepoint has priority over the fallback encoded one.
+## Encoding Support
 
-`ea` is not capable to resolve [Mojibake](https://en.wikipedia.org/wiki/Mojibake).
+`ea` primarily analyzes [UTF-8](https://en.wikipedia.org/wiki/UTF-8) files or input streams. It can also analyze files that contain a mixture of UTF-8 and a second, single-byte fallback encoding, such as [Windows-1252](https://en.wikipedia.org/wiki/Windows-1252) or [ISO-8859-1](https://en.wikipedia.org/wiki/ISO/IEC_8859-1).
+
+By default, a valid UTF-8 code point takes priority over the fallback encoding.
+
+`ea` supports encodings available through [ICU](https://icu.unicode.org/). It cannot repair or reliably infer the original intent of incorrectly encoded text ([Mojibake](https://en.wikipedia.org/wiki/Mojibake)).
 
 ## Usage Examples
 
-In the following screenshots the command input is printed in bright magenta. `ea` output are the original colors without theme modifications.
+In the screenshots below, the command input is shown in bright magenta. `ea` output retains its original terminal colors without theme modifications.
 
-### Print File With Colors
+### Print a File With Colors
 
-Each category has a different color, `--encoding|-e` sets the fallback encoding.
+Use `--encoding` or `-e` to specify a fallback encoding:
 
-* CONTROL characters in cyan as escaped hex value
-* ASCII characters in black/white
-* UNICODE characters in green, characters without a glyph as escaped unicode value
-* FALLBACK encoding characters in yellow
-* INDETERMINATE characters in red as escaped hex value
+- **CONTROL**: cyan, displayed as escaped hexadecimal values
+- **ASCII**: black or white
+- **UNICODE**: green; characters without a glyph are displayed as escaped Unicode values
+- **FALLBACK**: yellow
+- **INDETERMINATE**: red, displayed as escaped hexadecimal values
 
-[ASCII](https://en.wikipedia.org/wiki/ASCII) and CONTROL (more precise [C0 and C1 control characters](https://en.wikipedia.org/wiki/C0_and_C1_control_codes]) plus `DEL`, `7F`) are a subset of UNICODE, for multiple reasons `ea` treats them as separate categories.
+[ASCII](https://en.wikipedia.org/wiki/ASCII) and [C0/C1 control characters](https://en.wikipedia.org/wiki/C0_and_C1_control_codes), together with `DEL` (`0x7F`), are subsets of Unicode. `ea` treats them as separate categories for analysis.
 
 ![Screenshot](docs/images/all_fb.png)
 
-### Print File With Options
+### Print a File With Additional Options
 
-Each line starting with filename `--with-filename|-H`, linenumber `--linenumber|-n` and used categories per line `--categories-per-line|-C`. `--filter|-f` defines a filter which categories per line to print. `-f f,i` only prints lines containing (f)allback or (i)ndeterminate characters.
+Use:
+
+- `--with-filename` or `-H` to print the file name
+- `--linenumber` or `-n` to print line numbers
+- `--categories-per-line` or `-C` to print the categories found on each line
+- `--filter` or `-f` to print only lines matching selected categories
+
+For example, `-f f,i` prints only lines containing fallback (`f`) or indeterminate (`i`) characters.
 
 ![Screenshot](docs/images/all_fb_opt.png)
 
-### Print Multiple File With Options
+### Process Multiple Files
 
-Multiple input files can be processed. `-f f` only prints lines containing (f)allback encoded characters.
+Multiple input files can be processed at once. For example, `-f f` prints only lines containing fallback-encoded characters.
 
 ![Screenshot](docs/images/multi_fb_opt.png)
 
-### Print EBCDIC Encoded File
+### Print an EBCDIC-Encoded File
 
-Any encoding supported by ICU is available. [EBCDIC](https://en.wikipedia.org/wiki/EBCDIC) in comparison to most other encodings is not ASCII compatible (even newline or space has a different code as in ASCII). In `ea` by default a well encoded UTF-8 codepoint has priority over a fallback encoded one. This can be changed by defining a list of unicode codepoints not to be treated as UTF-8 with `--exclude-unicode <list>`. To list all codepoints identified as UTF-8 characters `--exclude-unicode list` can be used.
+Any encoding supported by ICU can be used. [EBCDIC](https://en.wikipedia.org/wiki/EBCDIC), unlike many other encodings, is not ASCII-compatible: even characters such as newline and space have different byte values.
+
+By default, a valid UTF-8 code point takes priority over the fallback encoding. To change this behavior, use `--exclude-unicode <list>` to specify Unicode code points that must not be interpreted as UTF-8.
+
+Use `--exclude-unicode list` to list the Unicode code points currently identified as UTF-8 characters.
 
 ![Screenshot](docs/images/ebcdic_fb.png)
 
-### Print File Summary
+### Print a File Summary
 
-Prints the total count of characters in each category `--count|-c` and the total character sum `--total|-t`. CONTROL does not contain newline characters.
+Use `--count` or `-c` to print the total number of characters in each category. Use `--total` or `-t` to print the overall character count.
+
+Control characters are counted separately, but newline characters are excluded.
 
 ![Screenshot](docs/images/all_cnt.png)
 
 ### Print Character Statistics
 
-It prints the count of each character `--statistics|-s` together with full character properties `--statistics_mode full`. It prints the Unicode block and character name together with the Unicode codepoint and UTF-8 hex representation.
+Use `--statistics` or `-s` to count each character, and set `--statistics_mode full` to include additional Unicode properties.
+
+Full statistics include:
+
+- Unicode block
+- Character name
+- Unicode code point
+- UTF-8 hexadecimal representation
 
 ![Screenshot](docs/images/all_stat.png)
 
-### Print File BOM
+### Print the File BOM
 
-It prints the file [BOM](https://en.wikipedia.org/wiki/Byte_order_mark) type `--bom|-b`.
+Use `--bom` or `-b` to identify the byte order mark (BOM) of the file.
 
 ![Screenshot](docs/images/all_utf8_bom.png)
 
-### Output Reencoded File
+### Write a Reencoded UTF-8 File
 
-If the fallback encoding has been correctly detected the file can be converted into a UTF-8 encoded file `--output-file|-o`. With `(--output-bom|-B) yes` the output file has a BOM.
+If the fallback encoding has been detected correctly, use `--output-file` or `-o` to convert the file to UTF-8.
+
+Use `--output-bom yes` or `-B yes` to add a BOM to the output file.
 
 ![Screenshot](docs/images/cp1252_out.png)
 
-### Output Reencoded EBCDIC File
+### Reencode an EBCDIC File
 
-Reencoding works with any supported encoding, for example EBCDIC. The following example is a conversion from an `cp037` EBCDIC encoding into pure ASCII.
+Reencoding supports any encoding available through ICU. For example, the following example converts a file from the `cp037` EBCDIC encoding to ASCII:
 
 ![Screenshot](docs/images/ebcdic_out.png)
