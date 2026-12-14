@@ -132,8 +132,8 @@ jobs:
         shell: bash
         run: |
           echo ==== Download and install NSIS installer
-          nsis=nsis-$NSIS_VERSION
-          file=${nsis}.zip
+          dir=nsis-${NSIS_VERSION}
+          file=${dir}.zip
           s256=ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8
           urlbase=https://sourceforge.net/projects/nsis/files/NSIS%203
           echo $s256 $file > ${file}.sha256sum.txt
@@ -149,23 +149,23 @@ jobs:
           curl -sS --retry 3 -L ${urlbase}/v$ENVAR_VERSION/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt
           powershell.exe -NoProfile -NonInteractive -Command \
-          "Expand-Archive -LiteralPath '$file' -DestinationPath '$nsis' -Force"
+          "Expand-Archive -LiteralPath '$file' -DestinationPath '$dir' -Force"
 
       - name: Create Installer
         shell: bash
         run: |
-          nsis=nsis-$NSIS_VERSION
           echo Download VC++ Redistributable
+          dir=nsis-${NSIS_VERSION}
           file=vc_redist.x64.exe
           s256=7aca0477c32519e54d888102ecf02495c8c05f83d61858a73bf75958ddc29835
           echo $s256 $file > ${file}.sha256sum.txt
           curl -sS --retry 3 -L https://aka.ms/vc14/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt
           if [[ "${{ matrix.os }}" == "windows-2025" ]]; then
-              sed -i "s/icudt78/icudt79/" installer/ea.nsi
-              sed -i "s/icuuc78/icuuc79/" installer/ea.nsi
+              sed -i "s/icudt78/icudt${ICU_MAJOR}/" installer/ea.nsi
+              sed -i "s/icuuc78/icuuc${ICU_MAJOR}/" installer/ea.nsi
           fi
-          ${nsis}/makensis \
+          $dir/makensis \
               //DAPPVERSION=$APPVERSION \
               //DFULLVERSION=$FULLVERSION \
               installer/ea.nsi
