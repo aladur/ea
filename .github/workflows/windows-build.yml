@@ -14,7 +14,8 @@ on:
       - 'docker/**'
       - 'LICENSE'
 env:
-    BOOST_VERSION: "1.92.0"
+    B2_VERSION: "5.6.2"
+    BOOST_VERSION: "1.93.0"
     NSIS_VERSION: "3.13"
     ENVAR_VERSION: "0.3.1"
 
@@ -46,28 +47,26 @@ jobs:
         shell: bash
         run: |
           echo ==== Download and build b2
-          version=5.5.3
-          file=b2-${version}.tar.bz2
-          s256=d3b914917f8ccf615ee7ec78e59b96c7b49c39f551d5b73525871b2f44cf70d5
+          file=b2-${B2_VERSION}.tar.bz2
+          s256=f188023fb13c1a00e1decbf73d9a01dec244a53096973f82cf43b5568af4c42a
           urlbase=https://github.com/bfgroup/b2/releases/download
           echo $s256 $file > ${file}.sha256sum.txt
-          curl -sS --retry 3 -L ${urlbase}/${version}/${file} -o $file
+          curl -sS --retry 3 -L ${urlbase}/${B2_VERSION}/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt
           tar xf ${file}
-          cd b2-${version}
+          cd b2-${B2_VERSION}
           ./bootstrap.bat
           ./b2 install --prefix=../bin
           cd ..
           echo ==== Download and build boost
-          version=$BOOST_VERSION
-          file=boost-${version}-b2-nodocs.tar.xz
-          s256=ea7b982002cc9dfbe59b0b217b206f470dc75f3de0bb2973d844118934d82411
+          file=boost-${BOOST_VERSION}-b2-nodocs.tar.xz
+          s256=1baff5ff15cf3a36b09711761b2487bab4ad8a32b752419e60ea0c99ee04320f
           urlbase=https://github.com/boostorg/boost/releases/download
           echo $s256 $file > ${file}.sha256sum.txt
-          curl -sS --retry 3 -L ${urlbase}/boost-${version}/${file} -o $file
+          curl -sS --retry 3 -L ${urlbase}/boost-${BOOST_VERSION}/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt
           tar xf $file
-          cd boost-${version}
+          cd boost-${BOOST_VERSION}
           toolset="msvc-14.3"
           if [[ "${{ matrix.os }}" == "windows-2025" ]]; then
               toolset="msvc-14.5"
@@ -102,10 +101,9 @@ jobs:
       - name: Build ea
         shell: bash
         run: |
-          boost_version=$BOOST_VERSION
           pwd=`pwd`
           cmake -S . -B ea_build \
-            -DBoost_DIR=${pwd}/boost_install/lib/cmake/Boost-${boost_version} \
+            -DBoost_DIR=${pwd}/boost_install/lib/cmake/Boost-${BOOST_VERSION} \
             -DICU_ROOT=${pwd}/icu4c_install \
             -DCMAKE_INSTALL_DIR=${pwd}/ea_install
           cmake --build ea_build --config Release
