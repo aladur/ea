@@ -26,6 +26,10 @@ jobs:
       fail-fast: false
 
     runs-on: ${{ matrix.os }}
+    env:
+      ICU_VERSION: ${{ matrix.os == 'windows-2025' && '79.1' || '78.3' }}
+      ICU_MSVC: ${{ matrix.os == 'windows-2025' && 'MSVC2026' || 'MSVC2022' }}
+      ICU_MAJOR: ${{ matrix.os == 'windows-2025' && '79' || '78' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -81,19 +85,15 @@ jobs:
       - name: Download icu binary
         shell: bash
         run: |
-          version=78.3
-          msvc=MSVC2022
           s256=446b671f9437227daa79e221d4521d75793f9ecd65ac44c06e34dd848f201ac2
           if [[ "${{ matrix.os }}" == "windows-2025" ]]; then
-              version=79.1
-              msvc=MSVC2026
               s256=c4ae1cbadb4187007f76f8b1bcf3a10deb699395ab3c74df01362bfdfa0f1ac2
           fi
-          file=icu4c-${version}-Win64-${msvc}.zip
+          file=icu4c-${ICU_VERSION}-Win64-${ICU_MSVC}.zip
           urlbase=https://github.com/unicode-org/icu/releases/download
           dir=icu4c_install
           echo $s256 $file > ${file}.sha256sum.txt
-          curl -sS --retry 3 -L ${urlbase}/release-${version}/${file} -o $file
+          curl -sS --retry 3 -L ${urlbase}/release-${ICU_VERSION}/${file} -o $file
           sha256sum -c ${file}.sha256sum.txt
           mkdir $dir
           powershell.exe -NoProfile -NonInteractive -Command \
@@ -110,12 +110,8 @@ jobs:
             -DCMAKE_INSTALL_DIR=${pwd}/ea_install
           cmake --build ea_build --config Release
           cmake --install ea_build --config Release --strip --prefix=install
-          icu_major=78
-          if [[ "${{ matrix.os }}" == "windows-2025" ]]; then
-              icu_major=79
-          fi
-          cp icu4c_install/bin64/icudt${icu_major}.dll install/bin
-          cp icu4c_install/bin64/icuuc${icu_major}.dll install/bin
+          cp icu4c_install/bin64/icudt${ICU_MAJOR}.dll install/bin
+          cp icu4c_install/bin64/icuuc${ICU_MAJOR}.dll install/bin
           version=`grep -oP 'CMAKE_PROJECT_VERSION:STATIC=\K.*' ea_build/CMakeCache.txt`
           prerel=`grep -oP 'VERSION_PRERELEASE:STRING=\K.*' ea_build/CMakeCache.txt`
           echo APPVERSION=${version} >> $GITHUB_ENV
