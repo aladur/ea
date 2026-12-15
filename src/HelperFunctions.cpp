@@ -26,18 +26,24 @@ SOFTWARE.
 #include "TypeDefinitions.h"
 #include "Codepoint.h"
 #include "IcuExtensions.h"
+#include "config.h"
+#include "version.h"
 #include <cctype>
 #include <cstdint>
 #include <iomanip>
 #include <charconv>
 #include <utility>
 #include <string>
+#include <string_view>
 #include <array>
 #include <sstream>
 #include <ostream>
 #include <iostream>
 #include <algorithm>
+#include <boost/version.hpp>
 #include <boost/algorithm/string.hpp>
+#include <boost/date_time/gregorian/gregorian.hpp>
+#include <unicode/uvernum.h>
 #include <unicode/unistr.h>
 #include <unicode/uchar.h>
 #include <unicode/ucnv.h>
@@ -48,6 +54,7 @@ SOFTWARE.
 #endif
 
 namespace balgo = boost::algorithm;
+namespace bgreg = boost::gregorian;
 
 std::string to_string(EncodingType type)
 {
@@ -766,6 +773,133 @@ UConverter* CreateConverter(const std::string &encoding)
     return conv;
 }
 
+std::string GetCompilerWithVersion()
+{
+    std::string version;
+
+#if defined(__GNUC__)
+#if defined(__clang__)
+    version.append(std::to_string(__clang_major__)).append(".");
+    version.append(std::to_string(__clang_minor__)).append(".");
+    version.append(std::to_string(__clang_patchlevel__));
+    return "clang " + version;
+#else
+    version.append(std::to_string(__GNUC__)).append(".");
+    version.append(std::to_string(__GNUC_MINOR__)).append(".");
+    version.append(std::to_string(__GNUC_PATCHLEVEL__));
+    return "GCC " + version;
+#endif
+#else
+#if defined(_MSC_VER)
+    version.append(std::to_string(_MSC_VER / 100)).append(".");
+    version.append(std::to_string(_MSC_VER % 100)).append(".");
+    version.append(std::to_string(_MSC_FULL_VER % 100000));
+    return "MSVC " + version;
+#else
+    return "Unknown";
+#endif
+#endif
+}
+
+std::string_view GetBuildType()
+{
+#ifdef BUILD_TYPE_DEBUG
+    constexpr std::string_view buildType = "Debug";
+#elif defined(BUILD_TYPE_RELEASE)
+    constexpr std::string_view buildType = "Release";
+#else
+    constexpr std::string_view buildType = "Unknown";
+#endif
+
+    return buildType;
+}
+
+std::string_view GetPlatformName()
+{
+#if defined(_WIN32)
+    constexpr std::string_view platformName = "Windows";
+#elif defined(__linux__)
+    constexpr std::string_view platformName = "Linux";
+#elif defined(__APPLE__) && defined(__MACH__)
+    constexpr std::string_view platformName = "macOS";
+#elif defined(__OpenBSD__)
+    constexpr std::string_view platformName = "OpenBSD";
+#elif defined(__FreeBSD__)
+    constexpr std::string_view platformName = "FreeBSD";
+#elif defined(__NetBSD__)
+    constexpr std::string_view platformName = "NetBSD";
+#else
+    constexpr std::string_view platformName = "Unknown";
+#endif
+
+    return platformName;
+}
+
+std::string_view GetTargetArchitecture()
+{
+#if defined(__x86_64__) || defined(_M_X64)
+    constexpr std::string_view targetArchitecture = "x86_64";
+#elif defined(__i386__) || defined(_M_IX86)
+    constexpr std::string_view targetArchitecture = "x86";
+#elif defined(__aarch64__) || defined(_M_ARM64)
+    constexpr std::string_view targetArchitecture = "arm64";
+#elif defined(__arm__) || defined(_M_ARM)
+    constexpr std::string_view targetArchitecture = "arm";
+#elif defined(__riscv)
+#  if defined(__riscv_xlen) && __riscv_xlen == 64
+    constexpr std::string_view targetArchitecture = "riscv64";
+#  elif defined(__riscv_xlen) && __riscv_xlen == 32
+    constexpr std::string_view targetArchitecture = "riscv32";
+#  else
+    constexpr std::string_view targetArchitecture = "riscv";
+#  endif
+#elif defined(__s390x__)
+    constexpr std::string_view targetArchitecture = "s390x";
+#elif defined(__s390__)
+    constexpr std::string_view targetArchitecture = "s390";
+#elif defined(__powerpc64__) || defined(__ppc64__) || defined(_ARCH_PPC64)
+    constexpr std::string_view targetArchitecture = "powerpc64";
+#elif defined(__powerpc__) || defined(__ppc__) || defined(_ARCH_PPC)
+    constexpr std::string_view targetArchitecture = "powerpc";
+#elif defined(__mips64) || defined(__mips64__)
+    constexpr std::string_view targetArchitecture = "mips64";
+#elif defined(__mips__)
+    constexpr std::string_view targetArchitecture = "mips";
+#elif defined(__wasm64__)
+    constexpr std::string_view targetArchitecture = "wasm64";
+#elif defined(__wasm32__)
+    constexpr std::string_view targetArchitecture = "wasm32";
+#elif defined(__loongarch64)
+    constexpr std::string_view targetArchitecture = "loongarch64";
+#else
+    constexpr std::string_view targetArchitecture = "unknown";
+#endif
+
+    return targetArchitecture;
+}
+
+std::string GetBoostVersion()
+{
+    std::string version;
+
+    version.append(std::to_string(BOOST_VERSION / 100000)).append(".");
+    version.append(std::to_string(BOOST_VERSION / 100 % 1000)).append(".");
+    version.append(std::to_string(BOOST_VERSION % 100));
+
+    return version;
+}
+
+std::string GetIcuVersion()
+{
+    std::string version;
+
+    version.append(std::to_string(U_ICU_VERSION_MAJOR_NUM)).append(".");
+    version.append(std::to_string(U_ICU_VERSION_MINOR_NUM)).append(".");
+    version.append(std::to_string(U_ICU_VERSION_PATCHLEVEL_NUM));
+
+    return version;
+}
+
 void CloseConverter(UConverter* conv)
 {
     if (conv != nullptr)
@@ -774,3 +908,24 @@ void CloseConverter(UConverter* conv)
     }
 }
 
+std::vector<std::pair<std::string, std::string>> GetBuildInfo()
+{
+    std::vector<std::pair<std::string, std::string>> result;
+
+    std::string version;
+
+    result.emplace_back("Product", PROJECT_NAME);
+    result.emplace_back("Version", PROJECT_VERSION_FULL);
+    result.emplace_back("Git commit", GIT_COMMIT);
+    result.emplace_back("Build type", GetBuildType());
+    result.emplace_back("Compiler", GetCompilerWithVersion());
+    result.emplace_back("Platform", GetPlatformName());
+    result.emplace_back("Architecture", GetTargetArchitecture());
+    result.emplace_back("CMake", CMAKE_VERSION);
+    result.emplace_back("Boost", GetBoostVersion());
+    result.emplace_back("ICU", GetIcuVersion());
+    result.emplace_back("Build date",
+            bgreg::to_iso_extended_string(bgreg::day_clock::local_day()));
+
+    return result;
+}

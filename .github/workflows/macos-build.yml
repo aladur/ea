@@ -72,6 +72,7 @@ jobs:
 
       - name: Test ea
         run: |
+          install/bin/ea --build-info
           install/bin/ea --color=auto examples/example_all_categories.txt
           otool -L install/bin/ea
           python -m pytest -rap test
