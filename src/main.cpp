@@ -73,7 +73,8 @@ int main(int argc, char* argv[])
         po::options_description general("General options", len, min);
         general.add_options()
             ("help,h", "Output a usage message and exit")
-            ("version,V", "Output the version number and exit");
+            ("version,V", "Output the version number and exit")
+            ("build-info", "Output build information and exit");
 
         po::options_description output("Output control", len, min);
         output.add_options()
@@ -182,6 +183,16 @@ int main(int argc, char* argv[])
                 "- Characters with INDETERMINATE encoding\n";
 
             std::cout << visible;
+            return 0;
+        }
+
+        if (vm.count("build-info"))
+        {
+            for (const auto &[name, value] : GetBuildInfo())
+            {
+                std::cout << name << ": " << value << "\n";
+            }
+
             return 0;
         }
 

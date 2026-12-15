@@ -123,6 +123,7 @@ jobs:
         shell: bash
         continue-on-error: false
         run: |
+          install/bin/ea.exe --build-info
           install/bin/ea.exe --color=auto examples/example_all_categories.txt
           python -m pytest -rap test
           cd ea_build

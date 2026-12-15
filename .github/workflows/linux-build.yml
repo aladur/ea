@@ -63,6 +63,7 @@ jobs:
 
       - name: Test
         run: |
+          install/bin/ea --build-info
           install/bin/ea --color=auto examples/example_all_categories.txt
           ldd install/bin/ea
           python3 -m pytest -rap test

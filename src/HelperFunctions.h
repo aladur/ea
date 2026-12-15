@@ -28,7 +28,9 @@ SOFTWARE.
 #include "Codepoint.h"
 #include "TypeDefinitions.h"
 #include <type_traits>
+#include <utility>
 #include <string>
+#include <string_view>
 #include <array>
 #include <unordered_set>
 #include <ostream>
@@ -70,6 +72,13 @@ extern void PrepareConsoleForUtf8();
 extern std::array<EncodingType, 256U> GetCodepointTypes(UConverter* conv);
 extern UConverter* CreateConverter(const std::string &encoding);
 extern void CloseConverter(UConverter *conv);
+extern std::string GetCompilerWithVersion();
+extern std::string_view GetBuildType();
+extern std::string_view GetPlatformName();
+extern std::string_view GetTargetArchitecture();
+extern std::string GetBoostVersion();
+extern std::string GetIcuVersion();
+extern std::vector<std::pair<std::string, std::string>> GetBuildInfo();
 
 inline EncodingTypes operator| (EncodingTypes lhs, EncodingTypes rhs)
 {

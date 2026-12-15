@@ -1,6 +1,25 @@
+execute_process(
+  COMMAND git rev-parse --short=12 HEAD
+  WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  OUTPUT_VARIABLE GIT_COMMIT
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  ERROR_QUIET
+)
+
+if(NOT GIT_COMMIT)
+  set(GIT_COMMIT "unknown")
+endif()
+
 configure_file(
     "${CMAKE_SOURCE_DIR}/cmake/version.h.in"
     "${CMAKE_CURRENT_BINARY_DIR}/version.h"
+    @ONLY
+)
+
+configure_file(
+    "${CMAKE_SOURCE_DIR}/cmake/config.h.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/config.h"
+    NO_SOURCE_PERMISSIONS
     @ONLY
 )
 
@@ -34,6 +53,15 @@ set(libea_HEADER
 add_library(libea STATIC ${libea_SOURCES} ${libea_HEADER})
 add_library(ea::lib ALIAS libea)
 
+target_compile_definitions(libea
+    PRIVATE
+        $<$<CONFIG:Debug>:BUILD_TYPE_DEBUG>
+        $<$<CONFIG:Release>:BUILD_TYPE_RELEASE>
+)
+target_include_directories(libea
+    PRIVATE
+    "${CMAKE_CURRENT_BINARY_DIR}"
+)
 target_link_libraries(libea
     PRIVATE
         Boost::program_options
