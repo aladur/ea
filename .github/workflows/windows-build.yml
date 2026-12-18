@@ -110,6 +110,8 @@ jobs:
           cmake --install ea_build --config Release --strip --prefix=install
           cp icu4c_install/bin64/icudt${ICU_MAJOR}.dll install/bin
           cp icu4c_install/bin64/icuuc${ICU_MAJOR}.dll install/bin
+          cp icu4c_install/bin64/icudt${ICU_MAJOR}.dll ea_build/test/Release
+          cp icu4c_install/bin64/icuuc${ICU_MAJOR}.dll ea_build/test/Release
           version=`grep -oP 'CMAKE_PROJECT_VERSION:STATIC=\K.*' ea_build/CMakeCache.txt`
           prerel=`grep -oP 'VERSION_PRERELEASE:STRING=\K.*' ea_build/CMakeCache.txt`
           echo APPVERSION=${version} >> $GITHUB_ENV

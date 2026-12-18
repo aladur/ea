@@ -1,5 +1,6 @@
 set(unittests_SOURCES
     test_main.cpp
+    TestHelperFunctions.cpp
 )
 set(unittests_HEADER
     #test_main.h

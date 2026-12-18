@@ -197,8 +197,8 @@ int main(int argc, char* argv[])
         }
 
         const auto encoding = vm["encoding"].as<std::string>();
-        std::string invalidCategory;
-        const auto categoryFilter = ToCategories(filter, invalidCategory);
+        std::string invalidCategories;
+        const auto categoryFilter = ToCategories(filter, invalidCategories);
         isPrintUnicodeCodepoints = (excludeUnicodeCodepointsString == "list");
         std::string invalidUnicodeExcludes;
         const auto excludeUnicodeCodepoints = ToUnicodeCodepoints(
@@ -220,10 +220,10 @@ int main(int argc, char* argv[])
         }
         const auto outputBomMode = ToOutputBomMode(outputBomString);
 
-        if (!invalidCategory.empty())
+        if (!invalidCategories.empty())
         {
-            throw std::runtime_error("Undefined filter category '" +
-                    invalidCategory + "'");
+            throw std::runtime_error("Undefined filter categories '" +
+                    invalidCategories + "'");
         }
         if (!invalidUnicodeExcludes.empty())
         {
