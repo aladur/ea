@@ -568,7 +568,7 @@ Codepoint GetUtf8Character(const char *data, int size)
 }
 
 EncodingTypes ToCategories(const std::string categoriesString,
-        std::string &invalidCategory)
+        std::string &invalidCategories)
 {
     using Type = std::vector<std::pair<std::string, EncodingTypes>>;
 
@@ -583,12 +583,17 @@ EncodingTypes ToCategories(const std::string categoriesString,
     auto result = EncodingTypes::None;
     std::vector<std::string> categories;
 
-    invalidCategory.clear();
+    invalidCategories.clear();
     boost::split(categories, categoriesString, boost::is_any_of(","));
 
     for (const auto &category : categories)
     {
         bool hasFound = false;
+
+        if (category.empty())
+        {
+            continue;
+        }
 
         for (const auto &validCategory : validCategories)
         {
@@ -602,8 +607,12 @@ EncodingTypes ToCategories(const std::string categoriesString,
 
         if (!hasFound)
         {
-            invalidCategory = category;
-            return EncodingTypes::None;
+            if (!invalidCategories.empty())
+            {
+                invalidCategories += ',';
+            }
+            invalidCategories.append(category);
+            continue;
         }
     }
 
@@ -617,12 +626,12 @@ std::unordered_set<Codepoint> ToUnicodeCodepoints(
     std::unordered_set<Codepoint> result;
     std::vector<std::string> codepoints;
 
+    invalidUnicodeCodepoints.clear();
     if (unicodeCodepointsString == "list")
     {
         return {};
     }
 
-    invalidUnicodeCodepoints.clear();
     boost::split(codepoints, unicodeCodepointsString, boost::is_any_of(","));
 
     for (const auto &codepoint : codepoints)
