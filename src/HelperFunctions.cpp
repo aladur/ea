@@ -42,7 +42,6 @@ SOFTWARE.
 #include <algorithm>
 #include <boost/version.hpp>
 #include <boost/algorithm/string.hpp>
-#include <boost/date_time/gregorian/gregorian.hpp>
 #include <unicode/uvernum.h>
 #include <unicode/unistr.h>
 #include <unicode/uchar.h>
@@ -54,7 +53,6 @@ SOFTWARE.
 #endif
 
 namespace balgo = boost::algorithm;
-namespace bgreg = boost::gregorian;
 
 std::string to_string(EncodingType type)
 {
@@ -924,8 +922,6 @@ std::vector<std::pair<std::string, std::string>> GetBuildInfo()
     result.emplace_back("CMake", CMAKE_VERSION);
     result.emplace_back("Boost", GetBoostVersion());
     result.emplace_back("ICU", GetIcuVersion());
-    result.emplace_back("Build date",
-            bgreg::to_iso_extended_string(bgreg::day_clock::local_day()));
 
     return result;
 }
