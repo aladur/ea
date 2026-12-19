@@ -52,7 +52,7 @@ private:
     std::size_t size_{};
     std::size_t offset_{};
     std::unordered_set<Codepoint> excludeUnicodeCodepoints_;
-    bool hasExcludes{};
+    bool hasExcludes_{};
 };
 
 #endif
