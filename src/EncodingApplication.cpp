@@ -103,8 +103,7 @@ EncodingApplication::~EncodingApplication()
 int EncodingApplication::Run()
 {
     assert(GetEncodingNames().size() == GetEncodingTypes().size());
-    EncodedScanner scanner(istream_, fallbackEncoding_,
-            std::move(excludeUnicodeCodepoints_));
+    EncodedScanner scanner(istream_, std::move(excludeUnicodeCodepoints_));
     using T = std::underlying_type_t<EncodingTypes>;
     constexpr const std::uint8_t STATISTICS_SIZE =
         static_cast<T>(EncodingType::Indeterminate) + 1U;

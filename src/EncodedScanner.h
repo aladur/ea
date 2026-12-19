@@ -37,7 +37,6 @@ class EncodedScanner
 {
 public:
     EncodedScanner(std::istream &istream,
-            const std::string &fallbackEncoding,
             std::unordered_set<Codepoint> excludeUnicodeCodepoints);
 
     bool GetNext(Codepoint &codepoint, EncodingType &encodingType,
@@ -49,12 +48,10 @@ protected:
 
 private:
     std::istream &istream_;
-    std::string fallbackEncoding_;
     std::array<char, 16384U> buffer_{};
     std::size_t size_{};
     std::size_t offset_{};
     std::unordered_set<Codepoint> excludeUnicodeCodepoints_;
-    bool hasFallbackEncoding_{};
     bool hasExcludes{};
 };
 

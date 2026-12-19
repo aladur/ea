@@ -32,10 +32,8 @@ SOFTWARE.
 #include <algorithm>
 
 EncodedScanner::EncodedScanner(std::istream &istream,
-            const std::string &fallbackEncoding,
             std::unordered_set<Codepoint> excludeUnicodeCodepoints)
     : istream_(istream)
-    , fallbackEncoding_(fallbackEncoding)
     , excludeUnicodeCodepoints_(std::move(excludeUnicodeCodepoints))
     , hasExcludes(!excludeUnicodeCodepoints_.empty())
 {
