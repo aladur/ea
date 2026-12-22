@@ -29,9 +29,8 @@ SOFTWARE.
 #include <array>
 #include <regex>
 #include <sstream>
-#include <unordered_set>
 
-TEST(HelperFunctions, EncodingType_to_string)
+TEST(TestHelperFunctions, EncodingType_to_string)
 {
     EXPECT_EQ(to_string(EncodingType::Control), "EncodingType::Control");
     EXPECT_EQ(to_string(EncodingType::Ascii), "EncodingType::Ascii");
@@ -42,7 +41,7 @@ TEST(HelperFunctions, EncodingType_to_string)
     EXPECT_EQ(to_string(static_cast<EncodingType>(5)), "<unknown>");
 }
 
-TEST(HelperFunctions, EncodingType_stream_output)
+TEST(TestHelperFunctions, EncodingType_stream_output)
 {
     std::ostringstream stream;
 
@@ -65,7 +64,7 @@ TEST(HelperFunctions, EncodingType_stream_output)
     EXPECT_EQ(stream.str(), "<unknown>");
 }
 
-TEST(HelperFunctions, BomType_to_string)
+TEST(TestHelperFunctions, BomType_to_string)
 {
     EXPECT_EQ(to_string(BomType::None), "BomType::None");
     EXPECT_EQ(to_string(BomType::Utf8), "BomType::Utf8");
@@ -76,7 +75,7 @@ TEST(HelperFunctions, BomType_to_string)
     EXPECT_EQ(to_string(static_cast<BomType>(6)), "<unknown>");
 }
 
-TEST(HelperFunctions, BomType_stream_output)
+TEST(TestHelperFunctions, BomType_stream_output)
 {
     std::ostringstream stream;
 
@@ -102,7 +101,7 @@ TEST(HelperFunctions, BomType_stream_output)
     EXPECT_EQ(stream.str(), "<unknown>");
 }
 
-TEST(HelperFunctions, BomType_AsHumanReadable)
+TEST(TestHelperFunctions, BomType_AsHumanReadable)
 {
     EXPECT_EQ(AsHumanReadable(BomType::None), "None");
     EXPECT_EQ(AsHumanReadable(BomType::Utf8), "UTF-8");
@@ -113,7 +112,7 @@ TEST(HelperFunctions, BomType_AsHumanReadable)
     EXPECT_EQ(AsHumanReadable(static_cast<BomType>(6)), "<unknown>");
 }
 
-TEST(HelperFunctions, ColorMode_ToColorMode)
+TEST(TestHelperFunctions, ColorMode_ToColorMode)
 {
     EXPECT_EQ(ToColorMode("never"), ColorMode::Never);
     EXPECT_EQ(ToColorMode("auto"), ColorMode::Auto);
@@ -125,7 +124,7 @@ TEST(HelperFunctions, ColorMode_ToColorMode)
     EXPECT_EQ(ToColorMode(""), ColorMode::Never);
 }
 
-TEST(HelperFunctions, ColorMode_IsValidColorMode)
+TEST(TestHelperFunctions, ColorMode_IsValidColorMode)
 {
     EXPECT_TRUE(IsValidColorMode("never"));
     EXPECT_TRUE(IsValidColorMode("auto"));
@@ -137,7 +136,7 @@ TEST(HelperFunctions, ColorMode_IsValidColorMode)
     EXPECT_FALSE(IsValidColorMode(""));
 }
 
-TEST(HelperFunctions, StatisticsMode_ToStatisticsMode)
+TEST(TestHelperFunctions, StatisticsMode_ToStatisticsMode)
 {
     EXPECT_EQ(ToStatisticsMode("none"), StatisticsMode::None);
     EXPECT_EQ(ToStatisticsMode("brief"), StatisticsMode::Brief);
@@ -151,7 +150,7 @@ TEST(HelperFunctions, StatisticsMode_ToStatisticsMode)
     EXPECT_EQ(ToStatisticsMode(""), StatisticsMode::None);
 }
 
-TEST(HelperFunctions, BomMode_ToOutputBomMode)
+TEST(TestHelperFunctions, BomMode_ToOutputBomMode)
 {
     EXPECT_EQ(ToOutputBomMode("no"), OutputBomMode::No);
     EXPECT_EQ(ToOutputBomMode("yes"), OutputBomMode::Yes);
@@ -163,7 +162,7 @@ TEST(HelperFunctions, BomMode_ToOutputBomMode)
     EXPECT_EQ(ToOutputBomMode(""), OutputBomMode::AsInput);
 }
 
-TEST(HelperFunctions, IsValidEncoding)
+TEST(TestHelperFunctions, IsValidEncoding)
 {
     std::string error;
 
@@ -178,7 +177,7 @@ TEST(HelperFunctions, IsValidEncoding)
     EXPECT_FALSE(error.empty());
 }
 
-TEST(HelperFunctions, BomMode_IsValidOutputBom)
+TEST(TestHelperFunctions, BomMode_IsValidOutputBom)
 {
     EXPECT_TRUE(IsValidOutputBom("no"));
     EXPECT_TRUE(IsValidOutputBom("yes"));
@@ -190,7 +189,7 @@ TEST(HelperFunctions, BomMode_IsValidOutputBom)
     EXPECT_FALSE(IsValidOutputBom(""));
 }
 
-TEST(HelperFunctions, IsValidStandard)
+TEST(TestHelperFunctions, IsValidStandard)
 {
     EXPECT_TRUE(IsValidStandard("UTR22"));
     EXPECT_TRUE(IsValidStandard("IBM"));
@@ -202,7 +201,7 @@ TEST(HelperFunctions, IsValidStandard)
     EXPECT_FALSE(IsValidStandard("invalid-standard"));
 }
 
-TEST(HelperFunctions, OutputAvailableStandards)
+TEST(TestHelperFunctions, OutputAvailableStandards)
 {
     std::ostringstream ostream;
 
@@ -212,7 +211,7 @@ TEST(HelperFunctions, OutputAvailableStandards)
     EXPECT_TRUE(ostream.str().find("MIME") != std::string::npos);
 }
 
-TEST(HelperFunctions, OutputAvailableEncodings)
+TEST(TestHelperFunctions, OutputAvailableEncodings)
 {
     std::ostringstream ostream;
 
@@ -225,7 +224,7 @@ TEST(HelperFunctions, OutputAvailableEncodings)
     EXPECT_TRUE(ostream.str().find("windows-1252") != std::string::npos);
 }
 
-TEST(HelperFunctions, Converter_Create_Close)
+TEST(TestHelperFunctions, Converter_Create_Close)
 {
     auto* utf8 = CreateConverter("utf-8");
     ASSERT_NE(utf8, nullptr);
@@ -273,7 +272,7 @@ TEST(HelperFunctions, Converter_Create_Close)
     CloseConverter(nullptr);
 }
 
-TEST(HelperFunctions, Converter_GetCodepointType)
+TEST(TestHelperFunctions, Converter_GetCodepointType)
 {
     auto expected = EncodingType::Indeterminate;
     EXPECT_EQ(GetCodepointType(Codepoint(0x00U), nullptr), expected);
@@ -333,7 +332,7 @@ TEST(HelperFunctions, Converter_GetCodepointType)
     CloseConverter(win1252);
 }
 
-TEST(HelperFunctions, IsSingleByteEncoding)
+TEST(TestHelperFunctions, IsSingleByteEncoding)
 {
     EXPECT_FALSE(IsSingleByteEncoding("UTF-8"));
     EXPECT_TRUE(IsSingleByteEncoding("ISO-8859-1"));
@@ -343,7 +342,7 @@ TEST(HelperFunctions, IsSingleByteEncoding)
     EXPECT_FALSE(IsSingleByteEncoding(""));
 }
 
-TEST(HelperFunctions, Codepoint_GetName)
+TEST(TestHelperFunctions, Codepoint_GetName)
 {
     EXPECT_EQ(GetName(Codepoint('A')), "LATIN CAPITAL LETTER A");
     EXPECT_EQ(GetName(Codepoint(0xB0U)), "DEGREE SIGN");
@@ -351,7 +350,7 @@ TEST(HelperFunctions, Codepoint_GetName)
     EXPECT_EQ(GetName(Codepoint(0x1D160U)), "MUSICAL SYMBOL EIGHTH NOTE");
 }
 
-TEST(HelperFunctions, Codepoint_GetBlockName)
+TEST(TestHelperFunctions, Codepoint_GetBlockName)
 {
     EXPECT_EQ(GetBlockName(Codepoint('A')), "ASCII");
     EXPECT_EQ(GetBlockName(Codepoint(0xB0U)), "Latin_1_Sup");
@@ -359,7 +358,7 @@ TEST(HelperFunctions, Codepoint_GetBlockName)
     EXPECT_EQ(GetBlockName(Codepoint(0x1D160U)), "Music");
 }
 
-TEST(HelperFunctions, Codepoint_ToUtf8)
+TEST(TestHelperFunctions, Codepoint_ToUtf8)
 {
     EXPECT_EQ(ToUtf8(Codepoint('A')), "A");
     EXPECT_EQ(ToUtf8(Codepoint(0xB0U)), "\u00B0");
@@ -376,7 +375,7 @@ TEST(HelperFunctions, Codepoint_ToUtf8)
     CloseConverter(win1252);
 }
 
-TEST(HelperFunctions, AsHex)
+TEST(TestHelperFunctions, AsHex)
 {
     EXPECT_EQ(AsHex(std::string("")), "");
     EXPECT_EQ(AsHex(std::string("\x01")), "01");
@@ -389,7 +388,7 @@ TEST(HelperFunctions, AsHex)
     EXPECT_EQ(AsHex(std::string("\x01\x22\x33\x44\x55\x66")), "012233445566");
 }
 
-TEST(HelperFunctions, AsUnicodeEscaped)
+TEST(TestHelperFunctions, AsUnicodeEscaped)
 {
     EXPECT_EQ(AsUnicodeEscaped(Codepoint('A')), "\\u0041");
     EXPECT_EQ(AsUnicodeEscaped(Codepoint(0xB0U)), "\\u00B0");
@@ -397,7 +396,7 @@ TEST(HelperFunctions, AsUnicodeEscaped)
     EXPECT_EQ(AsUnicodeEscaped(Codepoint(0x1D160U)), "\\U0001D160");
 }
 
-TEST(HelperFunctions, AsHexEscaped)
+TEST(TestHelperFunctions, AsHexEscaped)
 {
     EXPECT_EQ(AsHexEscaped(Codepoint('A')), "\\x41");
     EXPECT_EQ(AsHexEscaped(Codepoint(0xB0U)), "\\xB0");
@@ -406,7 +405,7 @@ TEST(HelperFunctions, AsHexEscaped)
     EXPECT_TRUE(AsHexEscaped(Codepoint(Unicode::MAX.Value() + 1U)).empty());
 }
 
-TEST(HelperFunctions, GetUtf8Character)
+TEST(TestHelperFunctions, GetUtf8Character)
 {
     struct testData_t
     {
@@ -428,7 +427,7 @@ TEST(HelperFunctions, GetUtf8Character)
     }
 }
 
-TEST(HelperFunctions, ToCategories)
+TEST(TestHelperFunctions, ToCategories)
 {
     std::string invalid;
 
@@ -477,7 +476,7 @@ TEST(HelperFunctions, ToCategories)
     EXPECT_TRUE(invalid.empty());
 }
 
-TEST(HelperFunctions, ToUnicodeCodepoints)
+TEST(TestHelperFunctions, ToUnicodeCodepoints)
 {
     std::string invalid = "unchanged";
 
@@ -507,7 +506,7 @@ TEST(HelperFunctions, ToUnicodeCodepoints)
     EXPECT_TRUE(invalid.empty());
 }
 
-TEST(HelperFunctions, EncodingTypes_BitOperators)
+TEST(TestHelperFunctions, EncodingTypes_BitOperators)
 {
     EXPECT_EQ(ToEncodingTypes(EncodingType::Control), EncodingTypes::Control);
     EXPECT_EQ(ToEncodingTypes(EncodingType::Ascii), EncodingTypes::Ascii);
@@ -527,7 +526,7 @@ TEST(HelperFunctions, EncodingTypes_BitOperators)
     EXPECT_TRUE((EncodingTypes::Ascii != EncodingTypes::Control));
 }
 
-TEST(HelperFunctions, GetCodepointTypes)
+TEST(TestHelperFunctions, GetCodepointTypes)
 {
     const auto none = GetCodepointTypes(nullptr);
     EXPECT_EQ(none[0], EncodingType::Control);
@@ -578,7 +577,7 @@ TEST(HelperFunctions, GetCodepointTypes)
     }
 }
 
-TEST(HelperFunctions, GetBuildInfo)
+TEST(TestHelperFunctions, GetBuildInfo)
 {
     const auto info = GetBuildInfo();
 
@@ -596,7 +595,7 @@ TEST(HelperFunctions, GetBuildInfo)
     EXPECT_EQ(info[9].first, "ICU");
 }
 
-TEST(HelperFunctions, GetMiscBuildInfo)
+TEST(TestHelperFunctions, GetMiscBuildInfo)
 {
     const std::regex semanticVersionPattern(R"(^[0-9]+\.[0-9]+\.[0-9]+$)");
 
@@ -608,7 +607,7 @@ TEST(HelperFunctions, GetMiscBuildInfo)
     EXPECT_TRUE(std::regex_match(GetIcuVersion(), semanticVersionPattern));
 }
 
-TEST(HelperFunctions, HasNoGlyph)
+TEST(TestHelperFunctions, HasNoGlyph)
 {
     EXPECT_TRUE(HasNoGlyph(Codepoint(0U)));
     EXPECT_TRUE(HasNoGlyph(Codepoint(0x1FU)));
@@ -619,7 +618,7 @@ TEST(HelperFunctions, HasNoGlyph)
     EXPECT_FALSE(HasNoGlyph(Codepoint('A')));
 }
 
-TEST(HelperFunctions, PrepareConsoleForUtf8)
+TEST(TestHelperFunctions, PrepareConsoleForUtf8)
 {
     EXPECT_NO_THROW(PrepareConsoleForUtf8());
 }

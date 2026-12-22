@@ -44,10 +44,6 @@ using TestDatas = std::vector<TestData>;
 class TestEncodedScanner : public ::testing::Test
 {
 protected:
-    void SetUp() override
-    {
-    }
-
     void Scan(const std::string &input, const TestDatas &testDatas,
             const std::unordered_set<Codepoint> &excluded = {})
     {

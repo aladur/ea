@@ -35,7 +35,7 @@ EncodedScanner::EncodedScanner(std::istream &istream,
             std::unordered_set<Codepoint> excludeUnicodeCodepoints)
     : istream_(istream)
     , excludeUnicodeCodepoints_(std::move(excludeUnicodeCodepoints))
-    , hasExcludes(!excludeUnicodeCodepoints_.empty())
+    , hasExcludes_(!excludeUnicodeCodepoints_.empty())
 {
 }
 
@@ -68,7 +68,7 @@ bool EncodedScanner::GetNext(Codepoint &codepoint, EncodingType &encodingType,
 
         if (TryGetUtf8CharacterFromBuffer(size, cp, false))
         {
-            if (!hasExcludes ||
+            if (!hasExcludes_ ||
                 excludeUnicodeCodepoints_.find(cp) ==
                 excludeUnicodeCodepoints_.cend())
             {
