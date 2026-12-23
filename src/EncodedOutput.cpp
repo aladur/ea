@@ -46,6 +46,7 @@ EncodedOutput::EncodedOutput(
         bool printFilename,
         bool printLineNumber,
         bool printCategories,
+        bool withColor,
         EncodingTypes categoryFilter,
         OutputBomMode outputBomMode,
         UConverter* conv,
@@ -56,6 +57,7 @@ EncodedOutput::EncodedOutput(
     , printFilename_(printFilename)
     , printLineNumber_(printLineNumber)
     , printCategories_(printCategories)
+    , withColor_(withColor)
     , categoryFilter_(categoryFilter)
     , outputBomMode_(outputBomMode)
     , conv_(conv)
@@ -102,8 +104,7 @@ EncodedOutput::~EncodedOutput()
     }
 }
 
-void EncodedOutput::PrintLine(bool withColor, EncodingTypes categories,
-        bool isLastLine)
+void EncodedOutput::PrintLine(EncodingTypes categories, bool isLastLine)
 {
     if (isWriteOutputFile_ && !isLastLine)
     {
@@ -124,7 +125,7 @@ void EncodedOutput::PrintLine(bool withColor, EncodingTypes categories,
     {
         if (printFilename_)
         {
-            if (withColor)
+            if (withColor_)
             {
                 ostream_ << Color::MAGENTA << filename_ <<
                     Color::BLUE << ":" << Color::RESET;
@@ -137,7 +138,7 @@ void EncodedOutput::PrintLine(bool withColor, EncodingTypes categories,
 
         if (printLineNumber_)
         {
-            if (withColor)
+            if (withColor_)
             {
                 ostream_ << Color::GREEN << std::dec << lineNumber_ <<
                     Color::BLUE << ":" << Color::RESET;
@@ -150,10 +151,10 @@ void EncodedOutput::PrintLine(bool withColor, EncodingTypes categories,
 
         if (printCategories_)
         {
-            PrintCategories(withColor, categories);
+            PrintCategories(categories);
         }
 
-        if (withColor)
+        if (withColor_)
         {
             UpdateColor(Color::RESET);
         }
@@ -173,11 +174,11 @@ void EncodedOutput::UpdateColor(const char *color)
     }
 }
 
-void EncodedOutput::PrintLine(bool withColor, const std::string &text)
+void EncodedOutput::PrintLine(const std::string &text)
 {
     if (printFilename_)
     {
-        if (withColor)
+        if (withColor_)
         {
             ostream_ << Color::MAGENTA << filename_ <<
                 Color::BLUE << ":" << Color::RESET;
@@ -254,7 +255,7 @@ void EncodedOutput::Output(const TypedCodepoint &tcp,
     }
 }
 
-void EncodedOutput::PrintCategories(bool withColor, EncodingTypes categories)
+void EncodedOutput::PrintCategories(EncodingTypes categories)
 {
     struct CategoryProps_t
     {
@@ -275,7 +276,7 @@ void EncodedOutput::PrintCategories(bool withColor, EncodingTypes categories)
     {
         const bool isSet = ((categories & props.type) != EncodingTypes::None);
 
-        if (withColor)
+        if (withColor_)
         {
             ostream_ << (isSet ? props.color : Color::RESET);
         }
@@ -283,7 +284,7 @@ void EncodedOutput::PrintCategories(bool withColor, EncodingTypes categories)
         ostream_ << (isSet ? props.id : '-');
     }
 
-    if (withColor)
+    if (withColor_)
     {
         ostream_ << Color::BLUE << ':' << Color::RESET;
     }

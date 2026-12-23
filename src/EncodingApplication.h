@@ -75,8 +75,8 @@ private:
     bool printBom_;
     bool printTotalSum_;
     bool isPrintUnicodeCodepoints_;
+    bool withColor_;
     StatisticsMode statisticsMode_;
-    ColorMode colorMode_;
     EncodingTypes categoryFilter_;
     std::unordered_set<Codepoint> excludeUnicodeCodepoints_;
     UConverter* conv_;

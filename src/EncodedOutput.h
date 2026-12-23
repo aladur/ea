@@ -47,6 +47,7 @@ public:
             bool printFilename,
             bool printLineNumber,
             bool printCategories,
+            bool withColor,
             EncodingTypes categoryFilter,
             OutputBomMode outputBomMode,
             UConverter* conv,
@@ -55,9 +56,8 @@ public:
     EncodedOutput(std::ostream&& stream) = delete;
     ~EncodedOutput();
 
-    void PrintLine(bool withColor, EncodingTypes categories,
-                   bool isLastLine = false);
-    void PrintLine(bool withColor, const std::string &text);
+    void PrintLine(EncodingTypes categories, bool isLastLine = false);
+    void PrintLine(const std::string &text);
     void UpdateColor(const char *color);
     void Output(const TypedCodepoint &typedCodepoint,
             const std::string &asString);
@@ -65,7 +65,7 @@ public:
     const std::optional<fs::path> &GetOptOutputFilePath() const;
 
 protected:
-    void PrintCategories(bool withColor, EncodingTypes categories);
+    void PrintCategories(EncodingTypes categories);
     std::string ConvertToUtf8(const TypedCodepoint &tcp);
 
 private:
@@ -77,6 +77,7 @@ private:
     bool printFilename_{};
     bool printLineNumber_{};
     bool printCategories_{};
+    bool withColor_{};
     EncodingTypes categoryFilter_{EncodingTypes::None};
     OutputBomMode outputBomMode_{OutputBomMode::AsInput};
     UConverter* conv_;

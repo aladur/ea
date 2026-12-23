@@ -68,8 +68,9 @@ EncodingApplication::EncodingApplication(
     , printBom_(printBom)
     , printTotalSum_(printTotalSum)
     , isPrintUnicodeCodepoints_(isPrintUnicodeCodepoints)
+    , withColor_(colorMode == ColorMode::Always ||
+                (colorMode == ColorMode::Auto && IS_ATTY(STDOUT_FD)))
     , statisticsMode_(statisticsMode)
-    , colorMode_(colorMode)
     , categoryFilter_(categoryFilter)
     , excludeUnicodeCodepoints_(std::move(excludeUnicodeCodepoints))
     , conv_(CreateConverter(fallbackEncoding_))
@@ -78,6 +79,7 @@ EncodingApplication::EncodingApplication(
                 printFilename,
                 printLineNumber,
                 printCategories,
+                withColor_,
                 categoryFilter_,
                 outputBomMode,
                 conv_,
@@ -114,8 +116,6 @@ int EncodingApplication::Run()
     const bool isEbcdic = (family == "EBCDIC");
     bool isFirst = true;
     BomType bomType{};
-    bool withColor = (colorMode_ == ColorMode::Always ||
-                      (colorMode_ == ColorMode::Auto && IS_ATTY(STDOUT_FD)));
     auto categories = EncodingTypes::None;
     const auto fallbackEncodingTypes = GetCodepointTypes(conv_);
     bool isCR = false;
@@ -173,7 +173,7 @@ int EncodingApplication::Run()
                     statistics[static_cast<T>(typed.type)].Add(typed.codepoint);
                 }
 
-                if (withColor)
+                if (withColor_)
                 {
                     UpdateColor(encodingType);
                 }
@@ -191,7 +191,7 @@ int EncodingApplication::Run()
                 {
                     categories = EncodingTypes::Empty;
                 }
-                output_.PrintLine(withColor, categories);
+                output_.PrintLine(categories);
                 categories = EncodingTypes::None;
                 continue;
             }
@@ -200,7 +200,7 @@ int EncodingApplication::Run()
                 statistics[static_cast<T>(encodingType)].Add(codepoint);
             }
 
-            if (withColor)
+            if (withColor_)
             {
                 UpdateColor(encodingType);
             }
@@ -216,7 +216,7 @@ int EncodingApplication::Run()
 
     } while (hasInput);
 
-    output_.PrintLine(withColor, categories, true);
+    output_.PrintLine(categories, true);
     categories = EncodingTypes::None;
 
     if (printBom_)
@@ -224,7 +224,7 @@ int EncodingApplication::Run()
         std::stringstream lineStream;
 
         lineStream << "BOM: " << AsHumanReadable(bomType);
-        output_.PrintLine(withColor, lineStream.str());
+        output_.PrintLine(lineStream.str());
     }
 
     if (printSummary_)
@@ -249,7 +249,7 @@ int EncodingApplication::Run()
             lineStream.str("");
             lineStream << count << " " << GetEncodingNames()[i] <<
                 " characters";
-            output_.PrintLine(withColor, lineStream.str());
+            output_.PrintLine(lineStream.str());
         }
 
         if (printTotalSum_)
@@ -257,7 +257,7 @@ int EncodingApplication::Run()
             lineStream.clear();
             lineStream.str("");
             lineStream << sum << " characters in total";
-            output_.PrintLine(withColor, lineStream.str());
+            output_.PrintLine(lineStream.str());
         }
     }
 
@@ -277,7 +277,7 @@ int EncodingApplication::Run()
             bool hasNoGlyph = false;
 
             lineStream << "List of " << GetEncodingNames()[i] << " characters";
-            output_.PrintLine(withColor, lineStream.str());
+            output_.PrintLine(lineStream.str());
 
             for (const auto codepoint : stat.GetCodepoints())
             {
@@ -327,7 +327,7 @@ int EncodingApplication::Run()
                         std::hex << codepoint.Value() << " " << utf8Char;
                 }
 
-                output_.PrintLine(withColor, lineStream.str());
+                output_.PrintLine(lineStream.str());
             }
 
             if (hasNoGlyph)
@@ -337,7 +337,7 @@ int EncodingApplication::Run()
                 lineStream <<
                     "Unicode codepoints without a glyph are displayed as " <<
                     Utf8::DOTTED_SQUARE;
-                output_.PrintLine(withColor, lineStream.str());
+                output_.PrintLine(lineStream.str());
             }
         }
     }
