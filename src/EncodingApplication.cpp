@@ -175,7 +175,7 @@ int EncodingApplication::Run()
 
                 if (withColor_)
                 {
-                    UpdateColor(encodingType);
+                    UpdateColor(typed.type);
                 }
                 output_.Output(typed, asString);
             }
