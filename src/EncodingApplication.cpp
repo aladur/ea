@@ -116,7 +116,6 @@ int EncodingApplication::Run()
     const bool isEbcdic = (family == "EBCDIC");
     bool isFirst = true;
     BomType bomType{};
-    auto categories = EncodingTypes::None;
     const auto fallbackEncodingTypes = GetCodepointTypes(conv_);
     bool isCR = false;
     bool hasInput = false;
@@ -156,10 +155,6 @@ int EncodingApplication::Run()
             bool wasSingleCR = (isAscii && isCR && !isNewLine);
             isCR = (encodingType == EncodingType::Control &&
                 codepoint == Codepoint(0x0D));
-            if (!isCR && !isNewLine)
-            {
-                categories |= ToEncodingTypes(encodingType);
-            }
 
             if (wasSingleCR)
             {
@@ -167,7 +162,6 @@ int EncodingApplication::Run()
                 const TypedCodepoint typed{Codepoint(0x0D),
                                            EncodingType::Control};
 
-                categories |= ToEncodingTypes(EncodingType::Control);
                 if (isCollectStatistics)
                 {
                     statistics[static_cast<T>(typed.type)].Add(typed.codepoint);
@@ -187,12 +181,7 @@ int EncodingApplication::Run()
 
             if (isNewLine)
             {
-                if (categories == EncodingTypes::None)
-                {
-                    categories = EncodingTypes::Empty;
-                }
-                output_.PrintLine(categories);
-                categories = EncodingTypes::None;
+                output_.PrintLine();
                 continue;
             }
             else if (isCollectStatistics)
@@ -216,8 +205,7 @@ int EncodingApplication::Run()
 
     } while (hasInput);
 
-    output_.PrintLine(categories, true);
-    categories = EncodingTypes::None;
+    output_.PrintLine(true);
 
     if (printBom_)
     {

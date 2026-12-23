@@ -64,6 +64,7 @@ EncodedOutput::EncodedOutput(
     , filename_(optFilename.value_or(std::string("(standard input)")))
     , optOutputFilePath_(optOutputFilePath)
     , currentColor_(Color::RESET)
+    , isWithCategories_(printLines_ || printCategories_)
 {
     if (optOutputFilePath.has_value())
     {
@@ -104,7 +105,7 @@ EncodedOutput::~EncodedOutput()
     }
 }
 
-void EncodedOutput::PrintLine(EncodingTypes categories, bool isLastLine)
+void EncodedOutput::PrintLine(bool isLastLine)
 {
     if (isWriteOutputFile_ && !isLastLine)
     {
@@ -121,7 +122,12 @@ void EncodedOutput::PrintLine(EncodingTypes categories, bool isLastLine)
         return;
     }
 
-    if ((categoryFilter_ & categories) != EncodingTypes::None)
+    if (!isLastLine && categoriesPerLine_ == EncodingTypes::None)
+    {
+        categoriesPerLine_ = EncodingTypes::Empty;
+    }
+
+    if ((categoryFilter_ & categoriesPerLine_) != EncodingTypes::None)
     {
         if (printFilename_)
         {
@@ -151,7 +157,7 @@ void EncodedOutput::PrintLine(EncodingTypes categories, bool isLastLine)
 
         if (printCategories_)
         {
-            PrintCategories(categories);
+            PrintCategories(categoriesPerLine_);
         }
 
         if (withColor_)
@@ -161,6 +167,7 @@ void EncodedOutput::PrintLine(EncodingTypes categories, bool isLastLine)
         ostream_ << lineBuffer_ << "\n";
     }
 
+    categoriesPerLine_ = EncodingTypes::None;
     lineBuffer_.clear();
     ++lineNumber_;
 }
@@ -218,6 +225,11 @@ void EncodedOutput::Output(const TypedCodepoint &tcp,
             case EncodingType::Indeterminate:
                 lineBuffer_.append(AsHexEscaped(tcp.codepoint));
                 break;
+        }
+
+        if (isWithCategories_)
+        {
+            categoriesPerLine_ |= ToEncodingTypes(tcp.type);
         }
     }
 
