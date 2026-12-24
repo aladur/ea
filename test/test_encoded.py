@@ -315,4 +315,4 @@ def test_encoding_list_aliases():
         result = Run([f"--encoding=list-{standard}-a"], 0)
         ContainsPattern(result.stderr, "")
         for line in result.stdout.splitlines():
-            ContainsPattern(line, ";")
+            ContainsPattern(line, ",")

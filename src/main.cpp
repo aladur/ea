@@ -252,7 +252,10 @@ int main(int argc, char* argv[])
         {
             if (lcEncoding == "list-standards")
             {
-                OutputAvailableStandards(std::cout);
+                for (const auto &standard : GetAvailableStandards())
+                {
+                    std::cout << standard << "\n";
+                }
                 return 0;
             }
 
@@ -273,7 +276,24 @@ int main(int argc, char* argv[])
                 throw std::runtime_error(messageStream.str());
             }
 
-            OutputAvailableEncodings(std::cout, standard, withAliases, true);
+            const auto encodings =
+                GetAvailableEncodings(standard, withAliases, true);
+            for (const auto &encodingStrings : encodings)
+            {
+                bool withSeparator = false;
+
+                for (const auto &encodingString : encodingStrings)
+                {
+                    if (withSeparator)
+                    {
+                        std::cout << ',';
+                    }
+
+                    std::cout << encodingString;
+                    withSeparator = true;
+                }
+                std::cout << "\n";
+            }
             return 0;
         }
 
