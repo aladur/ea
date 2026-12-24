@@ -27,8 +27,10 @@ SOFTWARE.
 #include <cstring>
 #include <string>
 #include <array>
+#include <vector>
 #include <regex>
 #include <sstream>
+#include <algorithm>
 
 TEST(TestHelperFunctions, EncodingType_to_string)
 {
@@ -201,27 +203,67 @@ TEST(TestHelperFunctions, IsValidStandard)
     EXPECT_FALSE(IsValidStandard("invalid-standard"));
 }
 
-TEST(TestHelperFunctions, OutputAvailableStandards)
+TEST(TestHelperFunctions, GetAvailableStandards)
 {
-    std::ostringstream ostream;
-
-    OutputAvailableStandards(ostream);
-    EXPECT_FALSE(ostream.str().empty());
-    EXPECT_TRUE(ostream.str().find("IANA") != std::string::npos);
-    EXPECT_TRUE(ostream.str().find("MIME") != std::string::npos);
+    const auto standards = GetAvailableStandards();
+    EXPECT_FALSE(standards.empty());
+    auto iter = std::find(standards.cbegin(), standards.cend(), "IANA");
+    EXPECT_TRUE(iter != standards.cend());
+    iter = std::find(standards.cbegin(), standards.cend(), "MIME");
+    EXPECT_TRUE(iter != standards.cend());
 }
 
-TEST(TestHelperFunctions, OutputAvailableEncodings)
+TEST(TestHelperFunctions, GetAvailableEncodings)
 {
-    std::ostringstream ostream;
+    static const std::vector<const char *> encodingStrings =
+        {"cp1252", "windows-1252"};
+    const auto encodingLists1 = GetAvailableEncodings("IANA", true, false);
+    EXPECT_FALSE(encodingLists1.empty());
+    std::array<bool, 2> hasFound{};
+    std::size_t max = 0U;
+    const auto CP1252 = 0U;
+    const auto WIN1252 = 1U;
 
-    OutputAvailableEncodings(ostream, "IANA", true, false);
-    EXPECT_FALSE(ostream.str().empty());
-    EXPECT_TRUE(ostream.str().find("cp1252") != std::string::npos);
-    ostream.str("");
-    OutputAvailableEncodings(ostream, "IANA", false, true);
-    EXPECT_FALSE(ostream.str().empty());
-    EXPECT_TRUE(ostream.str().find("windows-1252") != std::string::npos);
+    for (const auto &list : encodingLists1)
+    {
+        std::size_t index = 0U;
+
+        max = 0U;
+        for (const auto *str : encodingStrings)
+        {
+            max = std::max(max, list.size());
+            if (std::find(list.cbegin(), list.cend(), std::string(str)) != list.cend())
+            {
+                hasFound[index] = true;
+            }
+            ++index;
+        }
+    }
+    EXPECT_TRUE(hasFound[CP1252]); // alias name
+    EXPECT_TRUE(hasFound[WIN1252]); // standard name
+    EXPECT_GT(max, 1U);
+
+    hasFound = {};
+    const auto encodingLists2 = GetAvailableEncodings("IANA", false, true);
+    EXPECT_FALSE(encodingLists2.empty());
+    for (const auto &list : encodingLists2)
+    {
+        std::size_t index = 0U;
+
+        max = 0U;
+        for (const auto *str : encodingStrings)
+        {
+            max = std::max(max, list.size());
+            if (std::find(list.cbegin(), list.cend(), str) != list.cend())
+            {
+                hasFound[index] = true;
+            }
+            ++index;
+        }
+    }
+    EXPECT_FALSE(hasFound[CP1252]); // alias name
+    EXPECT_TRUE(hasFound[WIN1252]); // standard name
+    EXPECT_EQ(max, 1U);
 }
 
 TEST(TestHelperFunctions, Converter_Create_Close)

@@ -36,6 +36,7 @@ SOFTWARE.
 #include <string>
 #include <string_view>
 #include <array>
+#include <vector>
 #include <sstream>
 #include <ostream>
 #include <iostream>
@@ -449,8 +450,9 @@ bool IsValidStandard(std::string standard)
     return false;
 }
 
-void OutputAvailableStandards(std::ostream &os)
+std::vector<std::string> GetAvailableStandards()
 {
+    std::vector<std::string> result;
     UErrorCode status = U_ZERO_ERROR;
     const std::uint16_t scount = ucnv_countStandards();
 
@@ -461,24 +463,26 @@ void OutputAvailableStandards(std::ostream &os)
             const char *sname = ucnv_getStandard(i, &status);
             if (sname != nullptr && U_SUCCESS(status) && sname[0] != '\0')
             {
-                os << sname << "\n";
+                result.push_back(sname);
             }
         }
     }
+
+    return result;
 }
 
-void OutputAvailableEncodings(std::ostream &os, const std::string &standard,
-        bool withAliases, bool isSingleByte)
+std::vector<std::vector<std::string>> GetAvailableEncodings(
+        const std::string &standard, bool withAliases, bool isSingleByte)
 {
+    std::vector<std::vector<std::string>> result;
     const std::int32_t count = ucnv_countAvailable();
-    std::vector<std::string> names;
 
     for (std::int32_t i = 0; i < count; ++i)
     {
         const char *pname = ucnv_getAvailableName(i);
         if (pname != nullptr && (!isSingleByte || IsSingleByteEncoding(pname)))
         {
-            std::string allNames;
+            std::vector<std::string> allNames;
             UErrorCode status = U_ZERO_ERROR;
             const char *sname = pname;
             if (!standard.empty())
@@ -487,7 +491,7 @@ void OutputAvailableEncodings(std::ostream &os, const std::string &standard,
             }
             if (sname != nullptr && U_SUCCESS(status))
             {
-                allNames = sname;
+                allNames.push_back(sname);
                 const std::uint16_t acount = ucnv_countAliases(sname, &status);
                 if (withAliases && U_SUCCESS(status))
                 {
@@ -496,20 +500,18 @@ void OutputAvailableEncodings(std::ostream &os, const std::string &standard,
                         const char *aname = ucnv_getAlias(pname, j, &status);
                         if (U_SUCCESS(status))
                         {
-                            allNames.append(";").append(aname);
+                            allNames.push_back(aname);
                         }
                     }
                 }
-                names.emplace_back(allNames);
+                result.emplace_back(allNames);
             }
         }
     }
 
-    std::sort(names.begin(), names.end());
-    for (const auto &name : names)
-    {
-        os << name << "\n";
-    }
+    std::sort(result.begin(), result.end());
+
+    return result;
 }
 
 std::string AsHexEscaped(const Codepoint &cp)

@@ -32,6 +32,7 @@ SOFTWARE.
 #include <string>
 #include <string_view>
 #include <array>
+#include <vector>
 #include <unordered_set>
 #include <ostream>
 #include <unicode/ucnv.h>
@@ -55,8 +56,8 @@ extern std::string ToUtf8(const Codepoint &cp);
 extern std::string ToUtf8(const Codepoint &cp, UConverter* conv);
 extern std::string AsHex(const std::string &data);
 extern std::string AsUnicodeEscaped(const Codepoint &cp);
-extern void OutputAvailableStandards(std::ostream &os);
-extern void OutputAvailableEncodings(std::ostream &os,
+extern std::vector<std::string> GetAvailableStandards();
+extern std::vector<std::vector<std::string>> GetAvailableEncodings(
         const std::string &standard, bool withAliases, bool isSingleByte);
 bool IsValidStandard(std::string standard);
 extern std::string AsHexEscaped(const Codepoint &cp);
