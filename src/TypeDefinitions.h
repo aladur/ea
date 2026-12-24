@@ -72,6 +72,7 @@ enum class EncodingTypes : std::uint8_t
     Fallback = 8U,
     Indeterminate = 16U,
     Empty = 32U,
+    All = Control | Ascii | Unicode | Fallback | Indeterminate | Empty,
 };
 
 enum class ColorMode : std::uint8_t
