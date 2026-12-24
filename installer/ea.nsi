@@ -135,9 +135,25 @@ Section "Example Files" ExampleFiles
 
   SectionIn RO
   SetOutPath $INSTDIR\Examples
+  File /a "${BASEDIR}\install\share\doc\ea\examples\ascii.txt"
   File /a "${BASEDIR}\install\share\doc\ea\examples\example_all_categories.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_c0_controls_with_del.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_ebcdic_english_cp037.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_ebcdic_german_cp037.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_iso8859-1_or_windows1252.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_newline_dos_extra_cr.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_newline_dos.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_newline_mixed.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_newline_none.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_newline_unix.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_spam_mail.txt"
   File /a "${BASEDIR}\install\share\doc\ea\examples\example_utf8.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\example_utf8_with_bom.txt"
   File /a "${BASEDIR}\install\share\doc\ea\examples\example_windows1252.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\single_byte_character_set_ascii.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\single_byte_character_set_ebcdic.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\unicode_basic_latin_with_c0_controls.txt"
+  File /a "${BASEDIR}\install\share\doc\ea\examples\UTF-8-demo.txt"
 
 SectionEnd
 
