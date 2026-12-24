@@ -56,7 +56,7 @@ public:
     EncodedOutput(std::ostream&& stream) = delete;
     ~EncodedOutput();
 
-    void PrintLine(EncodingTypes categories, bool isLastLine = false);
+    void PrintLine(bool isLastLine = false);
     void PrintLine(const std::string &text);
     void UpdateColor(const char *color);
     void Output(const TypedCodepoint &typedCodepoint,
@@ -79,6 +79,7 @@ private:
     bool printCategories_{};
     bool withColor_{};
     EncodingTypes categoryFilter_{EncodingTypes::None};
+    EncodingTypes categoriesPerLine_{EncodingTypes::None};
     OutputBomMode outputBomMode_{OutputBomMode::AsInput};
     UConverter* conv_;
     std::string filename_;
@@ -89,6 +90,7 @@ private:
     bool hasReplacementCharacter_{};
     bool isBomProcessed_{};
     bool isWriteOutputFile_{};
+    bool isWithCategories_{};
 };
 
 #endif
