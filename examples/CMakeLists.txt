@@ -1,7 +1,23 @@
 install(
     FILES
+        ascii.txt
         example_all_categories.txt
+        example_c0_controls_with_del.txt
+        example_ebcdic_english_cp037.txt
+        example_ebcdic_german_cp037.txt
+        example_iso8859-1_or_windows1252.txt
+        example_newline_dos_extra_cr.txt
+        example_newline_dos.txt
+        example_newline_mixed.txt
+        example_newline_none.txt
+        example_newline_unix.txt
+        example_spam_mail.txt
         example_utf8.txt
+        example_utf8_with_bom.txt
         example_windows1252.txt
+        single_byte_character_set_ascii.txt
+        single_byte_character_set_ebcdic.txt
+        unicode_basic_latin_with_c0_controls.txt
+        UTF-8-demo.txt
     DESTINATION ${CMAKE_INSTALL_DOCDIR}/examples
 )
