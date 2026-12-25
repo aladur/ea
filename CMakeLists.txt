@@ -3,14 +3,14 @@ cmake_minimum_required(VERSION 3.24)
 set(CMP0135)
 
 project(ea
-        VERSION 0.1.0
+        VERSION 1.0.0
         DESCRIPTION "A command line tool for encoding analysis"
         HOMEPAGE_URL "https://github.com/aladur/ea"
         LANGUAGES CXX)
 
 # Optionally a pre-release version like "-rc", "-alpha", "-beta" can
 # be defined.
-set(VERSION_PRERELEASE "-alpha" CACHE STRING
+set(VERSION_PRERELEASE "" CACHE STRING
     "pre-release version like '-rc', '-alpha', '-beta'")
 set(PROJECT_VERSION_FULL "${PROJECT_VERSION}${VERSION_PRERELEASE}")
 
