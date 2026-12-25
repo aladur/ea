@@ -86,6 +86,8 @@ EncodedOutput::EncodedOutput(
     {
         fallbackStrings_[ch] = ToUtf8(ch, conv_);
     }
+
+    lineBuffer_.reserve(256U);
 }
 
 EncodedOutput::~EncodedOutput()
