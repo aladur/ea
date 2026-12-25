@@ -1,5 +1,6 @@
 set(unittests_SOURCES
     test_main.cpp
+    TestEncodedOutput.cpp
     TestEncodedScanner.cpp
     TestHelperFunctions.cpp
 )
