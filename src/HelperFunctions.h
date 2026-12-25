@@ -34,6 +34,7 @@ SOFTWARE.
 #include <array>
 #include <vector>
 #include <unordered_set>
+#include <unordered_map>
 #include <ostream>
 #include <unicode/ucnv.h>
 
@@ -130,9 +131,17 @@ inline EncodingTypes operator~ (EncodingTypes rhs)
 
 inline bool HasNoGlyph(Codepoint cp)
 {
+    static std::unordered_map<std::uint32_t, bool> cache;
+
+    const auto iter = cache.find(cp.Value());
+    if (iter != cache.cend())
+    {
+        return iter->second;
+    }
+
     const auto charType = u_charType(cp.Value());
 
-    return
+    const bool result =
         // ISO control characters, Cc U+0000 .. U+001F and U+007F .. U+009F.
         charType == U_CONTROL_CHAR ||
         // Invisible codepoints, Cf and also Mn, Lo, Cn
@@ -141,6 +150,10 @@ inline bool HasNoGlyph(Codepoint cp)
         U_IS_SURROGATE(cp.Value()) ||
         // Non assigned, Cn
         U_IS_UNICODE_NONCHAR(cp.Value());
+
+    cache[cp.Value()] = result;
+
+    return result;
 }
 #endif
 
