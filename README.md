@@ -5,20 +5,42 @@
   </svg>
 </p>
 
-# ea - Character Encoding Analyzer
+**Ever had a UTF-8 file with characters from Windows-1252 (or another widely used legacy encoding) mixed in?**
+
+`ea` highlights those characters by category and can write a UTF-8 copy after you choose the right fallback encoding. It’s a cross-platform CLI, with a Windows installer.
+
+----
 
 [![Windows build](https://github.com/aladur/ea/actions/workflows/windows-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/windows-build.yml)
 [![Linux build](https://github.com/aladur/ea/actions/workflows/linux-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/linux-build.yml)
 [![macOS build](https://github.com/aladur/ea/actions/workflows/macos-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/macos-build.yml)
 
+ [![github release](https://img.shields.io/github/v/release/aladur/ea?style=plastic)](https://github.com/aladur/ea/releases)
 ![Commit activity](https://img.shields.io/github/commit-activity/y/aladur/ea?style=plastic)
 [![Total commits](https://img.shields.io/github/commit-activity/t/aladur/ea?label=total%20commits)](https://github.com/aladur/ea/commits)
 ![Last commit](https://img.shields.io/github/last-commit/aladur/ea?style=plastic&color=blue)
 [![License](https://img.shields.io/github/license/aladur/ea?style=plastic&color=blue)](https://github.com/aladur/ea/blob/master/LICENSE)
 [![Top language](https://img.shields.io/github/languages/top/aladur/ea?style=plastic)](https://github.com/search?q=repo%3Aaladur%2Fea++language%3AC%2B%2B&type=code)
 ![Repository size](https://img.shields.io/github/repo-size/aladur/ea?style=plastic)
+[![made with ICU4C](https://img.shields.io/badge/made_with-ICU4C-blue?style=plastic)](https://icu.unicode.org/)
 ![Made for fun](https://img.shields.io/badge/made_with-fun-blue?style=plastic)
 ![Repository created](https://img.shields.io/github/created-at/aladur/ea?color=blue&style=plastic)
+
+## Installation
+
+### Windows
+
+* Download the newest [Windows Installer](https://github.com/aladur/ea/releases), run it and follow the installation instructions.
+* Open a Command Prompt.
+* Enter `ea <your-example-text-file>`
+* Follow the [Usage Examples](https://github.com/aladur/ea/blob/main/README.md#usage-examples) for more details.
+
+### Linux
+
+* Check the [Build Pre-requisites](https://github.com/aladur/ea/blob/main/BUILD.md#pre-requisites) based on your Linux distribution.
+* Follow the [Build on Linux](https://github.com/aladur/ea/blob/main/BUILD.md#build-on-linux) instructions to build and install `ea`.
+* Enter `ea <your-example-text-file>`
+* Follow the [Usage Examples](https://github.com/aladur/ea/blob/main/README.md#usage-examples) for more details.
 
 ## Overview
 
