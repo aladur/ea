@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280, initial-scale=1">
+  <title>ea — Character Encoding Analyzer</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 1280px; height: 640px; margin: 0; overflow: hidden; }
+    body {
+      color: #f3f7fb;
+      background:
+        radial-gradient(ellipse at 81% 43%, rgba(39, 103, 121, .25), transparent 36%),
+        linear-gradient(117deg, #0b1423 0%, #101d2e 57%, #112334 100%);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(128, 178, 193, .035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(128, 178, 193, .035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(90deg, transparent, black 42%, black);
+    }
+    .glow {
+      position: absolute; width: 410px; height: 410px; border-radius: 50%;
+      right: 70px; top: 75px; background: #38d4aa; opacity: .075; filter: blur(85px);
+    }
+    main { position: relative; width: 100%; height: 100%; padding: 48px 64px; }
+    header { display: flex; align-items: center; gap: 13px; }
+    .brand {
+      width: 37px; height: 37px; display: grid; place-items: center; border-radius: 11px;
+      color: #0b1925; background: #55e0b4; font-size: 22px; font-weight: 850;
+      letter-spacing: -2px; padding-right: 2px;
+    }
+    .brand-name { font-size: 20px; font-weight: 750; letter-spacing: -.5px; }
+    .brand-sub { margin-left: 7px; color: #899aab; font-size: 14px; }
+    .release {
+      margin-left: auto; border: 1px solid rgba(129, 164, 183, .25); border-radius: 20px;
+      padding: 8px 13px; color: #aab9c8; font-size: 12px; letter-spacing: .4px;
+    }
+    .release b { color: #55e0b4; font-weight: 700; }
+    .content { display: flex; align-items: center; gap: 48px; height: 425px; }
+    .copy { width: 490px; flex: none; padding-top: 6px; }
+    .eyebrow {
+      color: #55e0b4; text-transform: uppercase; letter-spacing: 2.5px;
+      font-size: 12px; font-weight: 750; margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0; font-size: 55px; line-height: 1.06; letter-spacing: -2.6px;
+      font-weight: 760;
+    }
+    h1 span { color: #55e0b4; }
+    .desc {
+      margin: 20px 0 25px; max-width: 465px; color: #a8b7c6;
+      font-size: 18px; line-height: 1.55;
+    }
+    .chips { display: flex; align-items: center; gap: 9px; }
+    .chip {
+      color: #c7d4de; background: rgba(142, 174, 190, .09);
+      border: 1px solid rgba(142, 174, 190, .16); border-radius: 7px;
+      padding: 8px 11px; font-size: 12px; font-weight: 600;
+    }
+    .chip:first-child { color: #66e5bd; border-color: rgba(85, 224, 180, .25); }
+    .terminal {
+      width: 590px; flex: none; overflow: hidden; border-radius: 12px;
+      border: 1px solid rgba(146, 174, 193, .25);
+      background: rgba(8, 15, 24, .93);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, .37), 0 0 0 6px rgba(139, 175, 194, .035);
+      transform: translateY(7px);
+    }
+    .termbar {
+      height: 43px; display: flex; align-items: center; gap: 7px; padding: 0 15px;
+      background: rgba(178, 198, 212, .08); border-bottom: 1px solid rgba(178, 198, 212, .11);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #617180; }
+    .dot:nth-child(1) { background: #ff766c; }
+    .dot:nth-child(2) { background: #ffc65f; }
+    .dot:nth-child(3) { background: #55d9a0; }
+    .term-title { margin-left: 8px; color: #92a2b1; font-size: 12px; }
+    .term-body {
+      padding: 23px 21px 25px; font: 13px/1.85 "DejaVu Sans Mono", Consolas, monospace;
+      white-space: nowrap;
+    }
+    .command { color: #e8edf2; }
+    .prompt { color: #55e0b4; }
+    .blue { color: #8ecaff; }
+    .out { color: #aab8c6; }
+    .yellow { color: #ffd166; }
+    .red { color: #ff817a; }
+    .green { color: #81ff7a; }
+    .cyan { color: #71d9e6; }
+    .magenta { color: #d971e6; }
+    .file { color: #dce5eb; }
+    .bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      position: absolute; left: 64px; right: 64px; bottom: 30px;
+      padding-top: 17px; border-top: 1px solid rgba(142, 174, 190, .14);
+      color: #8497a8; font-size: 12px;
+    }
+    .bottom strong { color: #b9c8d3; font-weight: 650; }
+    .url { color: #8ca1b1; letter-spacing: .2px; }
+  </style>
+</head>
+<body>
+  <div class="grid"></div><div class="glow"></div>
+  <main>
+    <header>
+      <div class="brand">ea</div>
+      <div class="brand-name">ea</div>
+      <div class="brand-sub">Character Encoding Analyzer</div>
+      <div class="release">Windows Installer included</div>
+    </header>
+    <section class="content">
+      <div class="copy">
+        <div class="eyebrow">See what your text is made of</div>
+        <h1>Mixed encodings.<br><span>Made visible.</span></h1>
+        <p class="desc">Find <span class="green">UTF-8</span> and <span class="yellow">fallback-encoded</span> characters in your files. Inspect what’s there, then convert with confidence.</p>
+        <div class="chips">
+          <span class="chip">UTF-8</span>
+          <span class="chip">fallback encoding</span>
+          <span class="chip">colored output</span>
+          <span class="chip">Cross-platform CLI</span>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="termbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="term-title">Terminal</span></div>
+        <div class="term-body">
+         <div class="command"><span class="prompt">$</span> ea <span class="yellow">-e cp1252 </span>-HnC --filter <span class="green">unicode</span>,<span class="yellow">fallback</span> anyfile.txt</div>
+         <div class="out"><span class="magenta">anyfile.txt</span><span class="blue">:</span><span class="green">1</span><span class="blue">:</span>a-<span class="yellow">f</span>---<span class="blue">:</span>Caf<span class="yellow">é</span> &amp; Fu<span class="yellow">ß</span>ball</div>
+         <div class="out"><span class="magenta">anyfile.txt</span><span class="blue">:</span><span class="green">2</span><span class="blue">:</span>a<span class="green">u</span>----<span class="blue">:</span>Gr<span class="green">üß</span>e from Z<span class="green">ü</span>rich</div>
+          <div style="height:16px"></div>
+          <div class="command"><span class="prompt">$</span> ea <span class="yellow">-e cp1252</span> -o utf8.txt anyfile.txt</div>
+          <div class="command"><span class="prompt">$</span> ea -HnC -f <span class="green">unicode</span>,<span class="yellow">fallback</span> utf8.txt</div>
+          <div class="out"><span class="magenta">utf8.txt</span><span class="blue">:</span><span class="green">1</span<span class="blue">:</span></span>a<span class="green">u</span>----<span class="blue">:</span>Caf<span class="green">é</span> &amp; Fu<span class="green">ß</span>ball</div>
+          <div class="out"><span class="magenta">utf8.txt</span><span class="blue">:</span><span class="green">2</span<span class="blue">:</span></span>a<span class="green">u</span>----<span class="blue">:</span>Gr<span class="green">üß</span>e from Z<span class="green">ü</span>rich</div>
+        </div>
+      </div>
+    </section>
+    <footer class="bottom">
+      <div><strong>Inspect.</strong> &nbsp;Understand. &nbsp;<strong>Convert.</strong></div>
+      <div class="url">github.com/aladur/ea</div>
+    </footer>
+  </main>
+</body>
+</html>

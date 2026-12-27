@@ -5,6 +5,8 @@
   </svg>
 </p>
 
+![dashboard](docs/images/dashboard.png)
+
 **Ever had a UTF-8 file with characters from Windows-1252 (or another widely used legacy encoding) mixed in?**
 
 `ea` highlights those characters by category and can write a UTF-8 copy after you choose the right fallback encoding. It’s a cross-platform CLI, with a Windows installer.
@@ -15,7 +17,7 @@
 [![Linux build](https://github.com/aladur/ea/actions/workflows/linux-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/linux-build.yml)
 [![macOS build](https://github.com/aladur/ea/actions/workflows/macos-build.yml/badge.svg?branch=main)](https://github.com/aladur/ea/actions/workflows/macos-build.yml)
 
- [![github release](https://img.shields.io/github/v/release/aladur/ea?style=plastic)](https://github.com/aladur/ea/releases)
+ [![github release](https://img.shields.io/github/release/aladur/ea?style=plastic)](https://github.com/aladur/ea/releases)
 ![Commit activity](https://img.shields.io/github/commit-activity/y/aladur/ea?style=plastic)
 [![Total commits](https://img.shields.io/github/commit-activity/t/aladur/ea?label=total%20commits)](https://github.com/aladur/ea/commits)
 ![Last commit](https://img.shields.io/github/last-commit/aladur/ea?style=plastic&color=blue)
