@@ -134,7 +134,7 @@ tar xf b2-5.5.3.bz2
 Execute in an Windows command prompt. The path `C:\\utils` is just an example path where the b2 build artifacts are installed. It can be adapted as needed. This path has to be added to the `PATH` environment variable.
 
 ```sh
-cd <directory>\\b2-5.5.3
+cd \<directory\>\\b2-5.5.3
 bootstrap.bat
 .\b2 --prefix=C:\\utils install
 ```
