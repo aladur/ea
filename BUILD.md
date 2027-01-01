@@ -8,24 +8,29 @@ ea - Building from source
 On **Debian** based Linux distributions like **Ubuntu** or **Linux Mint** install the following packages.
 
 ```sh
-$ [sudo] apt-get install build-essential git cmake libboost-program-opions-dev libicu-dev
+$ [sudo] apt-get update
+$ [sudo] apt-get install build-essential git cmake libboost-program-options-dev libicu-dev
 ```
 
 On **Red Hat** based Linux distributions like **Fedora** or **CentOS** install the following packages.
 
 ```sh
+$ [sudo] dnf upgrade
 $ [sudo] dnf install git make cmake boost-devel libicu-devel
 ```
 
 On **Arch Linux** based Linux distributions like **Manjaro** or **CachyOS** install the following packages.
 
 ```sh
+$ [sudo] pacman -Syu
 $ [sudo] pacman -S git make cmake boost boost-libs icu
 ```
 
 On **SUSE Linux** based Linux distributions like **openSUSE** or **GeckoLinux** install the following packages.
 
 ```sh
+$ [sudo] zypper refresh
+$ [sudo] zypper update
 $ [sudo] zypper install --type pattern devel_basis
 $ [sudo] zypper install git cmake gcc-c++-15 libboost_program_options-devel libboost_program_options1_86_0 libicu-devel icu
 ```
@@ -33,6 +38,7 @@ $ [sudo] zypper install git cmake gcc-c++-15 libboost_program_options-devel libb
 On **Alpine Linux** distribution install the following packages.
 
 ```sh
+$ [sudo] apk -U upgrade
 $ [sudo] apk add git cmake build-base boost-dev icu-dev
 ```
 
@@ -47,6 +53,38 @@ On Windows the following applications have to be installed.
 
 [git for Windows](https://gitforwindows.org/) comes with a set of UNIX tools like `sha256sum`, `tar`, `unzip` or `curl` and the git bash. They are used in this project. Most installation steps will use git bash for execution.
 
+## MacOS
+
+On **MacOS** homebrew is needed. It can be installed as described
+[here](https://brew.sh/). Then install the following brew packages
+(icu4c usually is already installed):
+
+```sh
+$ [sudo] brew install boost
+```
+
+## BSD
+
+On **FreeBSD** install the following packages.
+
+```sh
+$ [sudo] pkg update
+$ [sudo] pkg install pkgconf libtool git cmake ninja boost-libs icu
+```
+
+On **OpenBSD** install the following packages.
+
+```sh
+$ [sudo] pkg_add -I -u -v
+$ [sudo] pkg_add -I -v pkglocatedb libtool git cmake ninja boost icu4c
+```
+
+On **NetBSD** install the following packages.
+
+```sh
+$ [sudo] pkgin update
+$ [sudo] pkgin install libtool git cmake ninja-build boost-headers boost-libs icu
+```
 # Build on Windows
 
 For the users convenience a Windows installer can be downloaded from https://github.com/aladur/ea/releases.
@@ -135,7 +173,7 @@ cmake -S ea -B ea_build -DBoost_DIR=/d/projects/boost-1.86.0_install/lib/cmake/B
 cmake --build ea_build --config Release
 ```
 
-# Build on Linux
+# Build on UNIX like OS
 
 After all dependent packages are available `ea` can be downloaded from [ea github repository](https://github.com/aladur/ea).
 

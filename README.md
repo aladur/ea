@@ -39,8 +39,22 @@
 
 ### Linux
 
-* Check the [Build Pre-requisites](https://github.com/aladur/ea/blob/main/BUILD.md#pre-requisites) based on your Linux distribution.
-* Follow the [Build on Linux](https://github.com/aladur/ea/blob/main/BUILD.md#build-on-linux) instructions to build and install `ea`.
+* Check the [Linux build pre-requisites](https://github.com/aladur/ea/blob/main/BUILD.md#linux) based on your Linux distribution.
+* Follow the [Build on UNIX like OS](https://github.com/aladur/ea/blob/main/BUILD.md#build-on-unix-like-os) instructions to build and install `ea`.
+* Enter `ea <your-example-text-file>`
+* Follow the [Usage Examples](https://github.com/aladur/ea/blob/main/README.md#usage-examples) for more details.
+
+### MacOS
+
+* Check the [MacOS build pre-requisites](https://github.com/aladur/ea/blob/main/BUILD.md#macos).
+* Follow the [Build on UNIX like OS](https://github.com/aladur/ea/blob/main/BUILD.md#build-on-unix-like-os) instructions to build and install `ea`.
+* Enter `ea <your-example-text-file>`
+* Follow the [Usage Examples](https://github.com/aladur/ea/blob/main/README.md#usage-examples) for more details.
+
+### BSD
+
+* Check the [BSD build pre-requisites](https://github.com/aladur/ea/blob/main/BUILD.md#bsd) based on your BSD flavour.
+* Follow the [Build on UNIX like OS](https://github.com/aladur/ea/blob/main/BUILD.md#build-on-unix-like-os) instructions to build and install `ea`.
 * Enter `ea <your-example-text-file>`
 * Follow the [Usage Examples](https://github.com/aladur/ea/blob/main/README.md#usage-examples) for more details.
 

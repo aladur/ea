@@ -67,7 +67,6 @@ target_link_libraries(libea
         Boost::program_options
         Boost::headers
         ICU::uc
-        ICU::i18n
         ICU::data
 )
 
@@ -100,7 +99,6 @@ target_link_libraries(ea
         ea::lib
         Boost::program_options
         ICU::uc
-        ICU::i18n
         ICU::data
 )
 
