@@ -36,12 +36,21 @@ set(Boost_USE_STATIC_RUNTIME OFF)
 
 include(GNUInstallDirs)
 
+if(APPLE)
+    list(APPEND CMAKE_PREFIX_PATH
+        "/opt/homebrew/opt/icu4c" # Apple Silicon
+        "/usr/local/opt/icu4c"    # Intel
+    )
+endif()
+
 find_package(Boost CONFIG REQUIRED COMPONENTS program_options)
-find_package(ICU REQUIRED COMPONENTS uc i18n data)
+find_package(ICU REQUIRED COMPONENTS uc data)
 
 message(STATUS "Boost version: ${Boost_VERSION}")
 message(STATUS "Boost include: ${Boost_INCLUDE_DIRS}")
 message(STATUS "Boost libraries: ${Boost_LIBRARIES}")
+message(STATUS "ICU include: ${ICU_INCLUDE_DIRS}")
+message(STATUS "ICU libraries: ${ICU_LIBRARIES}")
 
 # Build 3rd party libraries.
 # Hide all warnings for 3rdparty code

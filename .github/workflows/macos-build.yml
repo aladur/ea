@@ -42,9 +42,6 @@ jobs:
           brew untap aws/tap
           brew install gnu-sed boost
           echo "/opt/homebrew/opt/gnu-sed/libexec/gnubin" >> $GITHUB_PATH
-          ICU_PREFIX=$(brew --prefix icu4c)
-          echo "ICU_ROOT=${ICU_PREFIX}" >> $GITHUB_ENV
-          echo "PKG_CONFIG_PATH=${ICU_PREFIX}/lib/pkgconfig:${PKG_CONFIG_PATH}" >> $GITHUB_ENV
           python -m pip install --upgrade pip pytest
 
       - name: Context
@@ -66,7 +63,7 @@ jobs:
 
       - name: Build ea
         run: |
-          cmake -S . -B ea_build -DICU_ROOT=${{ env.ICU_ROOT }} -DCMAKE_VERBOSE_MAKEFILE=ON
+          cmake -S . -B ea_build -DCMAKE_VERBOSE_MAKEFILE=ON
           cmake --build ea_build
           cmake --install ea_build --strip --prefix=install
 
